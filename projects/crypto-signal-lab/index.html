@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Signal Lab: honest crypto backtests and paper trading, no live orders</title>
+<meta name="description" content="A small Python command-line tool for crypto market analysis, cost-aware backtests and paper trading. Analysis only: it never places a real order. Not financial advice.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0f1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0f1d'/%3E%3Cpath d='M6 21l6-6 5 4 9-10' fill='none' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a0f1d;--bg2:#0f1629;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.10);
+  --text:#e8ecf5;--muted:#a3adc2;--accent:#22d3ee;--accent-ink:#04121a;--accent-soft:rgba(34,211,238,.12);
+  --warn:#fbbf24;--ok:#4ade80;--term:#060a14;
+  --radius:18px;--max:1120px;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f6f8fc;--bg2:#eef2f9;--card:#ffffff;--line:rgba(15,23,42,.12);--text:#0f172a;--muted:#475569;
+  --accent:#0e7490;--accent-ink:#ffffff;--accent-soft:rgba(14,116,144,.10);--warn:#92400e;--ok:#166534;--term:#0b1222}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;z-index:10}
+.skip:focus{left:12px}
+header.top{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);background:var(--bg);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-.01em}
+.brand svg{flex:none}
+.nav ul{display:none;list-style:none;margin:0;padding:0;gap:26px}
+.nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem}
+.nav ul a:hover{color:var(--text)}
+@media (min-width:860px){.nav ul{display:flex}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:transform .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{border-color:var(--line);color:var(--text);background:var(--card)}
+.btn-sm{padding:8px 14px;font-size:.9rem}
+.hero{position:relative;overflow:hidden;padding:72px 0 56px}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto -10%;height:640px;background:radial-gradient(600px 300px at 20% 30%,rgba(34,211,238,.18),transparent 70%),radial-gradient(500px 280px at 85% 10%,rgba(99,102,241,.16),transparent 70%);pointer-events:none}
+.hero-grid{position:relative;display:grid;gap:44px;align-items:center}
+@media (min-width:980px){.hero-grid{grid-template-columns:1.05fr 1fr}}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.85rem;color:var(--muted)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+h1{font-size:clamp(2.1rem,5.2vw,3.6rem);line-height:1.06;letter-spacing:-.03em;margin:18px 0 16px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.15rem;color:var(--muted);max-width:36em;margin:0 0 26px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:28px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.92rem}
+.facts li{display:flex;align-items:center;gap:8px}
+.facts svg{color:var(--accent)}
+.term{background:var(--term);border:1px solid rgba(255,255,255,.10);border-radius:var(--radius);box-shadow:0 30px 80px -30px rgba(0,0,0,.6);overflow:hidden;color:#dbe3f2}
+.term-bar{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);font:12px var(--mono);color:#8b95a9}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#334155;display:inline-block}
+.term-bar span{margin-left:8px}
+.term pre{margin:0;padding:18px 18px 20px;font:13px/1.65 var(--mono);overflow-x:auto;white-space:pre}
+.term .p{color:#67e8f9}.term .c{color:#8b95a9}.term .g{color:#86efac}.term .y{color:#fcd34d}
+.term-note{padding:10px 18px 14px;font-size:.8rem;color:#9aa5b9;border-top:1px solid rgba(255,255,255,.06)}
+section{padding:72px 0}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eyebrow{font:600 .8rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h2{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px}
+.sub{color:var(--muted);max-width:40em;margin:0 0 36px;font-size:1.05rem}
+.grid{display:grid;gap:18px}
+@media (min-width:700px){.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1000px){.g4{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:700px) and (max-width:999px){.g4{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.card h3{margin:14px 0 8px;font-size:1.1rem;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted)}
+.card code,.inline{font:600 .85rem var(--mono);background:var(--accent-soft);color:var(--accent);padding:3px 8px;border-radius:7px}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.strats{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+@media (min-width:760px){.strats{grid-template-columns:repeat(2,1fr)}}
+.strats li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.strats b{font:600 .9rem var(--mono);color:var(--text)}
+.strats span{display:block;color:var(--muted);font-size:.95rem}
+.strats .wide{grid-column:1/-1;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.num{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 .85rem var(--mono);background:var(--accent-soft);color:var(--accent)}
+.split{display:grid;gap:36px;align-items:start}
+@media (min-width:900px){.split{grid-template-columns:1fr 1fr}}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.checks li{display:flex;gap:14px}
+.checks h3{margin:0 0 4px;font-size:1.02rem}
+.checks p{margin:0;color:var(--muted)}
+.tick{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.timeline{position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:var(--card)}
+.timeline svg{width:100%;height:auto;display:block}
+.timeline figcaption{margin-top:14px;color:var(--muted);font-size:.92rem}
+.shield{display:grid;gap:18px;align-items:center;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(135deg,var(--accent-soft),transparent 70%);border-radius:24px;padding:30px}
+@media (min-width:860px){.shield{grid-template-columns:auto 1fr}}
+.shield ul{margin:10px 0 0;padding-left:20px;color:var(--muted)}
+.shield li{margin:6px 0}
+.limits{columns:1;gap:28px;margin:0;padding:0;list-style:none}
+@media (min-width:760px){.limits{columns:2}}
+.limits li{break-inside:avoid;display:flex;gap:12px;margin:0 0 14px;color:var(--muted)}
+.limits svg{flex:none;margin-top:3px;color:var(--warn)}
+.code{background:var(--term);color:#dbe3f2;border-radius:var(--radius);border:1px solid rgba(255,255,255,.10);overflow:hidden}
+.code pre{margin:0;padding:20px;font:13.5px/1.75 var(--mono);overflow-x:auto}
+.code .c{color:#8b95a9}.code .p{color:#67e8f9}
+.final{text-align:center;padding:84px 0}
+.final .cta-row{justify-content:center}
+.disclaimer{margin:28px auto 0;max-width:44em;font-size:.9rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.88rem}
+footer .row{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.reveal{animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.line-draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s ease forwards .3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.line-draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body><a href="/projects/" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#111827;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">&larr; All projects</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Crypto Signal Lab, back to top">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor" opacity=".12"/><path d="M6 21l6-6 5 4 9-10" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Crypto Signal Lab
+    </a>
+    <ul>
+      <li><a href="#what">What it does</a></li>
+      <li><a href="#honest">Honest backtests</a></li>
+      <li><a href="#safety">No live trading</a></li>
+      <li><a href="#start">Get started</a></li>
+    </ul>
+    <a class="btn btn-primary btn-sm" href="/projects/">See all projects</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="reveal">
+      <span class="pill"><span class="dot" aria-hidden="true"></span>Analysis and paper trading only. Never a real order.</span>
+      <h1>Test crypto trading ideas <em>honestly</em>, without risking a cent.</h1>
+      <p class="lead">Crypto Signal Lab is a small Python command-line tool. It sums up the market, backtests simple rules with real-world costs, and keeps a pretend account so you can watch a rule play out day by day.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/projects/">See all projects
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-ghost" href="#what">See what it does</a>
+      </div>
+      <ul class="facts" aria-label="Key facts">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Plain Python, no dependencies</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>40 automated tests</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Python 3.10 to 3.13</li>
+      </ul>
+    </div>
+    <figure class="term reveal" style="margin:0" aria-label="Example output of the csl analyze command">
+      <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>csl analyze</span></div>
+<pre><span class="p">$</span> csl analyze --synthetic 7 --days 400
+synthetic-7  as of 2025-02-03  (400 daily bars)
+  price           65.16
+  7d / 30d        -0.9% / -9.5%
+  below peak      -52.5%
+  RSI(14)         43.2
+  MACD            <span class="g">MACD above signal</span> (upward momentum)
+  SMA 20/50/200   65.15 / 68.82 / 72.20
+  Bollinger band  61.90 to 68.40
+  30d volatility  28% annualized
+  strategy positions right now:
+    sma_cross          flat
+    rsi_revert         flat
+    macd_trend         <span class="g">long</span>
+    bollinger_revert   flat
+    consensus          flat
+
+<span class="c">Educational analysis of past prices. Not financial
+advice, not a prediction. Crypto can lose most of its value.</span></pre>
+      <figcaption class="term-note">Real output from the tool, run on its built-in synthetic demo prices (made-up data, not a real coin). Use <code style="font-family:var(--mono)">--coin bitcoin</code> for live CoinGecko prices.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="what" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">What it does</p>
+    <h2>Four commands. One honest picture.</h2>
+    <p class="sub">Everything runs in your terminal. Prices come from CoinGecko, from your own CSV file, or from generated demo data when you are offline.</p>
+    <div class="grid g4">
+      <article class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3><code>csl analyze</code></h3>
+        <p>Price, 7 and 30 day change, distance from peak, RSI, MACD, moving averages, Bollinger band, volatility, and what each rule says right now.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3><code>csl backtest</code></h3>
+        <p>Replay one rule with fees and slippage, side by side with buy and hold, and judged on a held-back final stretch. Optional SVG chart.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 6v12M15 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3><code>csl compare</code></h3>
+        <p>All rules in one table: return, worst drop, Sharpe ratio and number of trades, with a reminder that picking the winner is how overfitting starts.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M7 15h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3><code>csl paper</code></h3>
+        <p>A pretend account saved in a JSON file. Step it once a day to record what a rule would have done. It never trades.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <p class="eyebrow">Built-in rules</p>
+    <h2>Five simple, readable rules</h2>
+    <p class="sub">Each rule is either in the market or out of it (long or flat), with one decision per daily close. No shorting, no leverage.</p>
+    <ul class="strats">
+      <li><span class="num">1</span><div><b>sma_cross</b><span>In when the 20-day average is above the 50-day average.</span></div></li>
+      <li><span class="num">2</span><div><b>rsi_revert</b><span>Buys a dip when RSI falls below 30, steps out once it climbs above 55.</span></div></li>
+      <li><span class="num">3</span><div><b>macd_trend</b><span>In while the MACD line is above its signal line.</span></div></li>
+      <li><span class="num">4</span><div><b>bollinger_revert</b><span>Buys a close below the lower band, steps out back at the middle band.</span></div></li>
+      <li class="wide"><span class="num">5</span><div><b>consensus</b><span>A simple vote: in the market when at least half of the four rules above are in.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="honest" class="alt">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Honest backtests</p>
+      <h2>Built so a backtest can't fool you</h2>
+      <p class="sub">Most backtests look better than real life because they peek ahead, skip costs, or tune on the same data they report. This one is designed against all three.</p>
+      <ul class="checks">
+        <li><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>No peeking ahead</h3><p>A decision at today's close uses prices up to today only, and is filled at the next close. A test changes the future and checks that past decisions stay put.</p></div></li>
+        <li><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Costs on every fill</h3><p>By default 10 bps fee and 5 bps slippage per side. Change them with <span class="inline">--fee-bps</span> and <span class="inline">--slippage-bps</span>.</p></div></li>
+        <li><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>A held-back final stretch</h3><p>The last 30% of the data is reported on its own. Judge a rule there, not on the whole period you may have tuned it on.</p></div></li>
+        <li><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Buy and hold, always shown</h3><p>If a rule can't beat simply holding after costs, it isn't adding anything. The comparison is never hidden.</p></div></li>
+      </ul>
+    </div>
+    <figure class="timeline" style="margin:0">
+      <svg viewBox="0 0 520 300" role="img" aria-labelledby="tl-t tl-d">
+        <title id="tl-t">How a backtest splits the data</title>
+        <desc id="tl-d">An illustrative price line. The first 70 percent of the period is used to explore; the last 30 percent is held back and reported separately. Each decision at a close is filled at the next close, with a fee and slippage.</desc>
+        <defs><linearGradient id="hb" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".16"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".04"/></linearGradient></defs>
+        <rect x="356" y="20" width="148" height="220" rx="10" fill="url(#hb)" stroke="var(--accent)" stroke-opacity=".5" stroke-dasharray="5 5"/>
+        <g stroke="currentColor" stroke-opacity=".12"><path d="M16 80H504M16 140H504M16 200H504"/></g>
+        <path class="line-draw" d="M16 190 L46 170 L74 182 L102 150 L130 160 L158 120 L186 135 L214 98 L242 112 L270 140 L298 128 L326 160 L356 150 L384 118 L412 132 L440 96 L468 110 L504 84" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="214" cy="98" r="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="3"/>
+        <circle cx="242" cy="112" r="6" fill="var(--accent)"/>
+        <path d="M220 92 Q232 74 240 104" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <text x="16" y="266" fill="currentColor" font-size="14" font-family="system-ui,sans-serif" opacity=".75">Explore and tune (first 70%)</text>
+        <text x="362" y="266" fill="var(--accent)" font-size="14" font-weight="600" font-family="system-ui,sans-serif">Held back (last 30%)</text>
+        <text x="150" y="54" fill="currentColor" font-size="12.5" font-family="system-ui,sans-serif" opacity=".8">decide at close, fill next close</text>
+      </svg>
+      <figcaption>Illustration only, not real prices. Every fill pays a fee and slippage.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <div class="shield">
+      <div class="icon" style="width:72px;height:72px;border-radius:20px"><svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div>
+        <p class="eyebrow">No live trading, by design</p>
+        <h2 style="margin-bottom:6px">It can't spend your money. That's the point.</h2>
+        <ul>
+          <li>No exchange connection and no exchange keys. The project reads none.</li>
+          <li>A test fails if order-placing code or an exchange library is ever added.</li>
+          <li>The only network call is a read-only price request to CoinGecko.</li>
+          <li>An optional CoinGecko demo key is sent only as a header and never logged. Responses are cached for an hour.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="limits">
+  <div class="wrap">
+    <p class="eyebrow">Know the limits</p>
+    <h2>What it doesn't do</h2>
+    <p class="sub">Saying what a tool leaves out is part of being honest about what its numbers mean.</p>
+    <ul class="limits">
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No live trading, no shorting, no leverage, and no position sizing beyond all-in or out.</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Daily closes only. Intraday moves, gaps, spreads, liquidity and outages are not modeled.</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Price-based indicators only. No news or sentiment features.</li>
+      <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>A good backtest on one coin and one period is weak evidence. Try many rules on the same data and one will win by chance.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Get started</p>
+      <h2>Up and running in a minute</h2>
+      <p class="sub" style="margin-bottom:20px">You need Python 3.10 or newer. There is nothing else to install. Works offline with your own CSV (columns <span class="inline">date,close</span>) or the built-in demo prices.</p>
+      <p style="color:var(--muted);margin:0">The live CoinGecko request has not been tested from the build sandbox, so run <span class="inline">csl analyze --coin bitcoin</span> once to confirm it works for you.</p>
+    </div>
+    <div class="code" role="region" aria-label="Example commands">
+<pre><span class="c"># install from the repo folder</span>
+pip install -e .
+<span class="c"># or run without installing</span>
+PYTHONPATH=src python -m csl --help
+
+<span class="p">csl</span> analyze --coin bitcoin
+<span class="p">csl</span> backtest --coin ethereum --strategy sma_cross \
+    --days 730 --svg eth.svg
+<span class="p">csl</span> compare --coin bitcoin --days 1095
+<span class="p">csl</span> paper step --coin bitcoin --strategy consensus
+
+<span class="c"># run the tests</span>
+PYTHONPATH=src python -m unittest discover -s tests</pre>
+    </div>
+  </div>
+</section>
+
+<section class="final alt">
+  <div class="wrap">
+    <h2>Learn how a strategy really behaves before anyone risks money on it.</h2>
+    <p class="sub" style="margin:0 auto 28px">Read the code, run the tests, and try it on your own data.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/projects/">See all projects</a>
+      <a class="btn btn-ghost" href="#honest">How the backtest works</a>
+    </div>
+    <p class="disclaimer"><strong>Not financial advice.</strong> Crypto Signal Lab is an educational tool for studying past prices. Backtests describe the past; they do not predict the future, and nothing here promises any return. Crypto can lose most of its value.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>Crypto Signal Lab · analysis and paper trading only</span>
+    <span>Price data: CoinGecko (read-only). No trackers on this page.</span>
+  </div>
+</footer>
+</body>
+</html>

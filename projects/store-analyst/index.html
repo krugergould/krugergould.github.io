@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store Analyst: your store's week, in plain English</title>
+<meta name="description" content="A weekly report for small online stores. It reads your Stripe or Shopify sales (read-only), works out the numbers in code, and tells you what's selling, what's slipping and what to try next week.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<script>document.documentElement.className="js"</script>
+<style>
+:root{
+  --paper:#faf6ef; --paper-2:#f2ece1; --card:#fffdf9; --ink:#1d1b17; --ink-2:#4f4a41; --line:#e3dacb;
+  --accent:#1c6b47; --accent-ink:#ffffff; --accent-soft:#dcefe4; --warn:#9a3d12; --warn-soft:#f8e3d6;
+  --note:#fff1b8; --note-ink:#3b3108;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,ui-serif,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --r:18px; --shadow:0 1px 2px rgba(40,30,10,.06),0 12px 40px -12px rgba(40,30,10,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#151410; --paper-2:#1c1a15; --card:#211f19; --ink:#efe9de; --ink-2:#bdb5a6; --line:#37332a;
+    --accent:#6fd5a1; --accent-ink:#0b2418; --accent-soft:#183a2a; --warn:#f2a477; --warn-soft:#3b2417;
+    --note:#4a3f12; --note-ink:#fbeeb8;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 50px -16px rgba(0,0,0,.7);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:8px;z-index:9}
+.skip:focus{left:12px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
+h1{font-size:clamp(2.3rem,6vw,4.1rem)}
+h2{font-size:clamp(1.8rem,3.6vw,2.6rem)}
+h3{font-size:1.3rem}
+p{margin:0}
+.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:1.18rem;color:var(--ink-2);max-width:36ch}
+.btn{display:inline-flex;align-items:center;gap:.55em;padding:.85em 1.35em;border-radius:999px;font:600 1rem/1 var(--sans);text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 22px -10px var(--accent)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-ghost{color:var(--ink);border:1.5px solid var(--line);background:transparent}
+.btn-ghost:hover{border-color:var(--ink-2)}
+.btn svg{width:18px;height:18px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--paper) 82%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:.6em;font:600 1.08rem/1 var(--serif);color:var(--ink);text-decoration:none}
+.brand svg{width:28px;height:28px}
+nav ul{list-style:none;display:flex;gap:1.6em;margin:0;padding:0}
+nav a{color:var(--ink-2);text-decoration:none;font-size:.95rem}
+nav a:hover{color:var(--ink)}
+.nav-cta{padding:.6em 1em;font-size:.92rem}
+@media (max-width:760px){nav ul{display:none}}
+@media (max-width:440px){.nav-cta{display:none}}
+
+/* hero */
+.hero{padding:72px 0 56px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:640px;height:640px;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 16%,transparent),transparent);pointer-events:none}
+.hero-grid{display:grid;gap:48px;align-items:center}
+@media (min-width:940px){.hero-grid{grid-template-columns:1.05fr .95fr}}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero .lede{margin:22px 0 30px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.status{display:inline-flex;align-items:center;gap:.5em;margin-bottom:22px;padding:.45em .85em;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:.85rem;color:var(--ink-2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.fine{margin-top:16px;font-size:.9rem;color:var(--ink-2)}
+
+/* report mock */
+.mock{position:relative}
+.letter{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:26px 26px 22px;transform:rotate(-1.2deg)}
+.letter-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:12px;margin-bottom:14px}
+.letter-head b{font:600 1.05rem/1.2 var(--serif)}
+.letter-head span{font-size:.8rem;color:var(--ink-2);white-space:nowrap}
+.headline{font:600 1.12rem/1.35 var(--serif);margin-bottom:16px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.92em}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--paper-2);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;font-size:.72rem;color:var(--ink-2);line-height:1.25}
+.kpi strong{display:block;font:600 1.1rem/1.3 var(--mono)}
+.kpi .up{color:var(--accent);font:600 .78rem var(--mono)}
+.kpi .down{color:var(--warn);font:600 .78rem var(--mono)}
+.tag{display:inline-block;font:600 .68rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:.35em .6em;border-radius:6px;margin-right:.4em;vertical-align:1px}
+.tag-sell{background:var(--accent-soft);color:var(--accent)}
+.tag-slip{background:var(--warn-soft);color:var(--warn)}
+.lines{list-style:none;margin:0;padding:0;font-size:.92rem;display:grid;gap:9px}
+.spark{display:block;width:100%;height:46px;margin:4px 0 14px}
+.sticky{position:absolute;right:-6px;bottom:-34px;width:min(250px,64%);background:var(--note);color:var(--note-ink);padding:14px 16px 16px;border-radius:4px 4px 14px 4px;box-shadow:0 14px 30px -14px rgba(0,0,0,.45);transform:rotate(2.4deg);font-size:.88rem;line-height:1.45}
+.sticky b{display:block;font:600 .74rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.demo-label{display:block;margin-top:56px;text-align:center;font-size:.8rem;color:var(--ink-2)}
+@media (max-width:520px){.sticky{position:relative;right:auto;bottom:auto;margin:-10px 0 0 auto;width:86%}.demo-label{margin-top:18px}.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child{grid-column:span 2}}
+
+/* sections */
+section{padding:84px 0}
+.section-head{max-width:640px;margin-bottom:44px}
+.section-head p{margin-top:14px;color:var(--ink-2);font-size:1.08rem}
+.alt{background:var(--paper-2);border-block:1px solid var(--line)}
+
+.four{display:grid;gap:18px}
+@media (min-width:700px){.four{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1020px){.four{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:16px}
+.icon svg{width:22px;height:22px}
+.card p{color:var(--ink-2);margin-top:8px;font-size:.98rem}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:s}
+.step{display:grid;grid-template-columns:56px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--line)}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s,decimal-leading-zero);font:600 1.6rem/1 var(--serif);color:var(--accent)}
+.step p{color:var(--ink-2);margin-top:6px;max-width:62ch}
+.step code{font:.88em var(--mono);background:var(--paper-2);padding:.1em .35em;border-radius:5px}
+@media (min-width:940px){.how-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px;align-items:start}.how-grid .section-head{position:sticky;top:110px}}
+
+/* honesty */
+.honest{display:grid;gap:18px}
+@media (min-width:820px){.honest{grid-template-columns:repeat(3,1fr)}}
+.honest .card{background:var(--card)}
+.check{display:flex;gap:.6em;align-items:flex-start;margin-top:12px;font-size:.95rem;color:var(--ink-2)}
+.check svg{flex:none;width:18px;height:18px;margin-top:4px;color:var(--accent)}
+.quote-box{margin-top:14px;font:500 .86rem/1.5 var(--mono);background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.quote-box .ph{color:var(--accent);font-weight:700}
+
+/* privacy */
+.split{display:grid;gap:36px;align-items:center}
+@media (min-width:900px){.split{grid-template-columns:1fr 1fr;gap:64px}}
+.list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:14px}
+.list li{display:flex;gap:.75em;align-items:flex-start}
+.list svg{flex:none;width:22px;height:22px;color:var(--accent);margin-top:2px}
+.vault{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--shadow)}
+.vault-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.vault-row:last-child{border-bottom:0}
+.vault-row span:last-child{font-family:var(--mono);font-size:.86rem;color:var(--ink-2);text-align:right}
+.no{color:var(--warn)!important}
+
+/* roadmap */
+.road{display:grid;gap:18px}
+@media (min-width:820px){.road{grid-template-columns:1fr 1fr}}
+.road .card h3{display:flex;align-items:center;gap:.5em}
+.road ul{margin:12px 0 0;padding-left:1.1em;color:var(--ink-2)}
+.road li{margin:.35em 0}
+.pill{font:600 .7rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:.4em .65em;border-radius:999px}
+.pill-ok{background:var(--accent-soft);color:var(--accent)}
+.pill-soon{background:var(--warn-soft);color:var(--warn)}
+
+/* faq */
+details{border-top:1px solid var(--line);padding:18px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:600 1.08rem/1.4 var(--serif);list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 1.5rem/1 var(--sans);color:var(--accent);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--ink-2);margin-top:10px;max-width:70ch}
+
+/* final cta */
+.final{text-align:center;padding:96px 0}
+.final .box{background:linear-gradient(160deg,var(--accent-soft),var(--card));border:1px solid var(--line);border-radius:28px;padding:56px 24px}
+.final p{color:var(--ink-2);margin:16px auto 28px;max-width:52ch}
+.final .cta-row{justify-content:center}
+footer{padding:34px 0 48px;color:var(--ink-2);font-size:.9rem;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+
+/* motion */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .js .reveal{opacity:1;transform:none}
+  .letter,.sticky{transform:none}
+}
+</style>
+</head>
+<body><a href="/projects/" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#111827;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">&larr; All projects</a>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Store Analyst, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" style="color:var(--accent)"/><path d="M9 21l5-5 4 3 6-8" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Store Analyst
+    </a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#what">What you get</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#honest">Honest numbers</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#status">Status</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="demo-report.html">See a sample report</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="status"><span class="dot" aria-hidden="true"></span>First working version, runs from the command line</span>
+        <h1 id="hero-title">Your store's week, <em>explained in plain English.</em></h1>
+        <p class="lede">Store Analyst reads your Stripe or Shopify sales, does the math in code, and writes you a short weekly report: what's selling, what's slipping, and two or three things to try next week.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="demo-report.html">
+            See a sample report
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="/projects/">See all projects</a>
+        </div>
+        <p class="fine">Built for small online stores. Read-only access. No customer names, emails or addresses.</p>
+      </div>
+
+      <div class="mock">
+        <figure class="letter" aria-label="Excerpt of the sample report for the demo store">
+          <div class="letter-head"><b>Juniper &amp; Oak (demo): your week</b><span>Dec 7 to Dec 13</span></div>
+          <p class="headline">Net sales were <span class="num">$4,573</span> from <span class="num">60</span> orders (<span class="num">+12%</span> vs last week).</p>
+          <div class="kpis">
+            <div class="kpi"><small>Net sales</small><strong>$4,573</strong><span class="up">+12%</span></div>
+            <div class="kpi"><small>Orders</small><strong>60</strong><span class="up">+18%</span></div>
+            <div class="kpi"><small>Avg order</small><strong>$76.22</strong><span class="down">&minus;5%</span></div>
+          </div>
+          <svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none" role="img" aria-label="Illustration: this week's sales above the four-week average line">
+            <line x1="0" y1="26" x2="300" y2="26" stroke="currentColor" stroke-dasharray="4 5" style="color:var(--ink-2)" opacity=".5"/>
+            <polyline points="0,32 60,28 120,30 180,24 240,27 300,10" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="300" cy="10" r="4" fill="var(--accent)"/>
+          </svg>
+          <ul class="lines">
+            <li><span class="tag tag-sell">Selling</span>Beeswax Candle sold <span class="num">76</span>, against about <span class="num">29</span> in an average week.</li>
+            <li><span class="tag tag-slip">Slipping</span>Stoneware Mug Set usually sells every week but sold nothing. Possible stock-out or broken listing.</li>
+          </ul>
+        </figure>
+        <aside class="sticky" aria-label="Example suggestion from the report">
+          <b>Try this week</b>
+          Check the listing, stock and price of Stoneware Mug Set.
+        </aside>
+        <span class="demo-label">From the sample report on the built-in demo store. Not a real business.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="what" class="alt" aria-labelledby="what-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">What you get every week</p>
+        <h2 id="what-title">One short read instead of another dashboard.</h2>
+        <p>Written for a busy owner, not a data team. Four parts, the same every week, so you know where to look.</p>
+      </div>
+      <div class="four">
+        <article class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+          <h3>What's selling</h3>
+          <p>Your best sellers and any product selling clearly more than usual, compared with your last four weeks.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg></div>
+          <h3>What's slipping</h3>
+          <p>Products falling off, a regular seller that suddenly sold nothing, or a high share of refunds.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
+          <h3>Try this week</h3>
+          <p>Two or three concrete things one person can do in a week, each tied to a number in the report.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></div>
+          <h3>The numbers</h3>
+          <p>Net sales, orders, average order value, returning customers and refunds, against last week.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap how-grid">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Code does the math. Claude does the words.</h2>
+        <p>The numbers and the wording are made in separate steps, so the report reads like a person wrote it without the numbers being made up.</p>
+      </div>
+      <ol class="steps">
+        <li class="step reveal"><div><h3>Connect a read-only source</h3><p>A Stripe restricted key with read access to Charges, Invoices and Products, or a Shopify custom app with <code>read_orders</code> and <code>read_products</code>. A built-in demo store lets you try it first.</p></div></li>
+        <li class="step reveal"><div><h3>Compute the week</h3><p>Your week is compared with last week and with the average of the four weeks before, which is steadier for a small store than a single week-over-week number.</p></div></li>
+        <li class="step reveal"><div><h3>Find what matters</h3><p>Only moves that are large and unlikely to be chance are called trends. A product that usually sells every week and drops to zero is flagged as a possible stock-out or broken listing.</p></div></li>
+        <li class="step reveal"><div><h3>Write it up</h3><p>Claude gets the computed facts, never your raw orders, and writes the report. It comes out as Markdown or an email-ready HTML page.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="honest" class="alt" aria-labelledby="honest-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Honest numbers</p>
+        <h2 id="honest-title">It won't tell you a story your data can't back up.</h2>
+        <p>Small stores have noisy weeks. The report is built to say so instead of inventing a trend.</p>
+      </div>
+      <div class="honest">
+        <article class="card reveal">
+          <h3>The AI can't invent a number</h3>
+          <p>Claude writes placeholders, and the real values are filled in from the computed facts.</p>
+          <div class="quote-box" aria-label="Example of a placeholder sentence">Net sales were <span class="ph">{{revenue}}</span> from <span class="ph">{{orders}}</span> orders.</div>
+          <p class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Any stray digit fails the check. After one retry, a plain template is used, so a report always goes out.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Thin weeks are called thin</h3>
+          <p>When there are too few orders to read a trend, the report says so plainly and doesn't describe anything as rising or falling.</p>
+          <p class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Going from 2 sales to 4 isn't called a trend.</p>
+          <p class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>An empty last week reads "none last week", not a meaningless percentage.</p>
+        </article>
+        <article class="card reveal">
+          <h3>Refunds handled properly</h3>
+          <p>A fully refunded order doesn't count as a sale, an order or a customer. The refunded amount and its share of sales are shown on their own.</p>
+          <p class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>A week where everything was refunded says exactly that.</p>
+          <p class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>A high refund share is flagged under "What's slipping".</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow">Privacy</p>
+        <h2 id="privacy-title">Your customers stay your customers.</h2>
+        <ul class="list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><strong>Read-only.</strong> It asks for read access and never changes anything in your store or Stripe account.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/><path d="M3 3l18 18"/></svg><span><strong>No personal details.</strong> Customer names, emails and addresses are never requested or stored.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg><span><strong>One-way hashes.</strong> Customers become a hash, used only to tell new buyers from returning ones.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span><strong>Facts, not orders.</strong> The AI only sees the computed summary for the week.</span></li>
+        </ul>
+      </div>
+      <div class="vault reveal" aria-label="What the report reads and what it never reads">
+        <div class="vault-row"><span>Order totals, refunds, discounts</span><span>read</span></div>
+        <div class="vault-row"><span>Products and quantities</span><span>read</span></div>
+        <div class="vault-row"><span>Customer identity</span><span>one-way hash</span></div>
+        <div class="vault-row"><span>Names, emails, addresses</span><span class="no">never asked for</span></div>
+        <div class="vault-row"><span>Changes to your store</span><span class="no">none</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="status" class="alt" aria-labelledby="status-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Where it stands</p>
+        <h2 id="status-title">Working today, honest about what's next.</h2>
+        <p>Store Analyst is an early working version. It isn't a hosted service or a store app yet.</p>
+      </div>
+      <div class="road">
+        <article class="card reveal">
+          <h3>Works now <span class="pill pill-ok">Built</span></h3>
+          <ul>
+            <li>Weekly report from Stripe, Shopify or the demo store, on the command line</li>
+            <li>Claude-written wording, or a plain template with no AI call</li>
+            <li>Markdown and email-ready HTML output</li>
+            <li>A private weekly pilot on Cloudflare Workers, using demo data</li>
+          </ul>
+        </article>
+        <article class="card reveal">
+          <h3>Not built yet <span class="pill pill-soon">Coming</span></h3>
+          <ul>
+            <li>Hosting and a weekly schedule for real stores</li>
+            <li>Sending the report by email</li>
+            <li>A one-click Shopify install and Stripe App</li>
+            <li>Sign-up and billing</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-title">
+    <div class="wrap" style="max-width:820px">
+      <div class="section-head reveal">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-title">Good to know</h2>
+      </div>
+      <details class="reveal"><summary>Do I need an AI account to try it?</summary><p>No. Run it with the template option and the report is written from a fixed template with no AI call. The numbers are the same either way.</p></details>
+      <details class="reveal"><summary>Why compare with a four-week average?</summary><p>One week against the last is jumpy for a small store. The average of the previous four weeks is a steadier "normal", and the report tells you when a week sits inside that normal range.</p></details>
+      <details class="reveal"><summary>What does "unlikely to be chance" mean?</summary><p>A product only counts as rising or falling if its weekly units moved by at least three and the change is large compared with what random week-to-week noise would produce.</p></details>
+      <details class="reveal"><summary>Can I sign up?</summary><p>Not yet. There's no sign-up or hosted version for real stores. For now you can read the sample report and the code.</p></details>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-title">
+    <div class="wrap">
+      <div class="box reveal">
+        <h2 id="final-title">See what a week looks like.</h2>
+        <p>The sample report is the real output on the built-in demo store, exactly as the tool writes it.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="demo-report.html">See a sample report
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="/projects/">See all projects</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Store Analyst, an early working version.</span>
+    <span>Demo figures come from a made-up store. Stripe and Shopify are trademarks of their owners; this project isn't affiliated with them.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}})},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>

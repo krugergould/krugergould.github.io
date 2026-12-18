@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>New-build price check (private test)</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2321;--muted:#5d6763;--line:#dde2df;--accent:#1f6f54;--warn:#9a5b00;--good:#1f6f54;--bad:#a33a2b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 16px 8px;max-width:980px;margin:auto}h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:980px;margin:auto;padding:8px 16px 40px;display:grid;gap:16px}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr;align-items:start}#results{position:sticky;top:12px}}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px}
+input,select{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff;color:var(--ink)}
+.row{display:grid;gap:6px;align-items:end;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.inc{grid-template-columns:1.3fr 1fr auto auto}.comp{grid-template-columns:1.6fr 1fr .8fr 1fr auto}
+@media(max-width:600px){.comp{grid-template-columns:1fr 1fr}.inc{grid-template-columns:1fr 1fr}}
+.x{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;color:var(--muted)}
+.chk{flex-direction:row;align-items:center;gap:6px;font-size:12px}.chk input{width:auto}
+button.add,button.ex{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.go{font:inherit;font-weight:600;padding:12px;border-radius:10px;border:0;background:var(--accent);color:#fff;width:100%;margin-top:12px;cursor:pointer}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.verdict{font-size:18px;font-weight:600;margin:0 0 6px}.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.below{background:#e2f2eb;color:var(--good)}.within{background:#eef0ee;color:var(--ink)}.above{background:#f8e5e1;color:var(--bad)}.none{background:#eef0ee;color:var(--muted)}
+.scale{position:relative;height:34px;margin:14px 0 4px}.scale .band{position:absolute;top:12px;height:10px;background:#cfe3d9;border-radius:6px}
+.scale .mark{position:absolute;top:4px;width:3px;height:26px;background:var(--ink);border-radius:2px}
+.scale small{position:absolute;top:30px;font-size:11px;color:var(--muted);transform:translateX(-50%)}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}.muted{color:var(--muted);font-size:13px}.fine{color:var(--muted);font-size:12px;margin-top:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{border:1px solid var(--line);border-radius:10px;padding:10px}.card b{display:block;font-size:20px}
+.winner{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+</style>
+</head>
+<body>
+<header>
+<h1>New-build price check</h1>
+<p>Private test version. Type the builder's quote and a few recent nearby sales. Nothing you type leaves this page.</p>
+</header>
+<main>
+<section id="inputs">
+<div class="bar"><button class="ex" data-ex="demo">Load buydown demo</button></div>
+<h2>Builder's quote</h2>
+<div class="grid">
+<label style="grid-column:1/-1">Home name<input id="name" placeholder="Plan, lot, community"></label>
+<label>Price incl. lot premium ($)<input id="price" type="number" inputmode="decimal"></label>
+<label>Square feet<input id="sqft" type="number" inputmode="decimal"></label>
+<label>Lot premium ($, part of price)<input id="lot_premium" type="number" inputmode="decimal"></label>
+<label>Paid upgrades on top ($)<input id="paid_upgrades" type="number" inputmode="decimal"></label>
+<label>HOA per month ($)<input id="hoa_monthly" type="number" inputmode="decimal"></label>
+<label>Total tax rate incl. Mello-Roos (%)<input id="tax_rate" type="number" step="0.01" inputmode="decimal"></label>
+<label>Days on market<input id="days_on_market" type="number" inputmode="numeric"></label>
+<label>Earlier highest asking price ($)<input id="prev_price" type="number" inputmode="decimal"></label>
+<label>Similar homes still for sale<input id="similar_unsold" type="number" inputmode="numeric"></label>
+</div>
+<h3>Incentives</h3>
+<div id="incs"></div>
+<button class="add" id="addInc">Add incentive</button>
+<h3>Recent nearby sales</h3>
+<p class="muted">Sales from the last 12 months. Older ones are left out.</p>
+<div id="comps"></div>
+<button class="add" id="addComp">Add sale</button>
+<h3>Your loan</h3>
+<div class="grid">
+<label>Outside lender rate (%)<input id="outside_rate" type="number" step="0.01" inputmode="decimal"></label>
+<label>Down payment (%)<input id="down_payment_pct" type="number" step="0.5" inputmode="decimal"></label>
+<label>Years you'll keep the loan<input id="hold_years" type="number" step="0.5" inputmode="decimal"></label>
+<label>Home insurance per year ($)<input id="insurance_yearly" type="number" inputmode="decimal"></label>
+<label>Yearly price change for older sales (%)<input id="appreciation_pct" type="number" step="0.5" inputmode="decimal"></label>
+<label>As of<input id="as_of" type="date"></label>
+</div>
+<button class="go" id="run">Check this price</button>
+</section>
+<section id="results"><h2>Result</h2><p class="muted">Load an example or enter a quote, then press Check this price.</p></section>
+</main>
+<script>// Same math as newbuild_check (Python). Runs in the browser and in Node tests.
+(function (root) {
+  const SIZE_ELASTICITY = 0.3, MAX_AGE_DAYS = 365;
+  const CASH = new Set(["price_cut", "closing_credit", "upgrade_credit", "other_cash"]);
+
+  function pmt(loan, ratePct, years = 30) {
+    const n = years * 12, r = ratePct / 100 / 12;
+    if (loan <= 0) return 0;
+    if (r === 0) return loan / n;
+    return loan * r / (1 - Math.pow(1 + r, -n));
+  }
+  function pv(amounts, ratePct) {
+    const r = ratePct / 100 / 12;
+    return amounts.reduce((s, a, i) => s + a / Math.pow(1 + r, i + 1), 0);
+  }
+  function balanceAfter(loan, ratePct, months, years = 30) {
+    const r = ratePct / 100 / 12, p = pmt(loan, ratePct, years);
+    if (r === 0) return Math.max(loan - p * months, 0);
+    return Math.max(loan * Math.pow(1 + r, months) - p * (Math.pow(1 + r, months) - 1) / r, 0);
+  }
+  function buydownValue(loan, mkt, bought, holdYears, years = 30) {
+    const months = Math.min(Math.round(holdYears * 12), years * 12);
+    if (bought >= mkt || months <= 0) return 0;
+    const s = pmt(loan, mkt, years) - pmt(loan, bought, years);
+    const gap = balanceAfter(loan, mkt, months, years) - balanceAfter(loan, bought, months, years);
+    return pv(Array(months).fill(s), mkt) + gap / Math.pow(1 + mkt / 100 / 12, months);
+  }
+  function tempBuydownValue(loan, mkt, steps, years = 30) {
+    const full = pmt(loan, mkt, years); let stream = [];
+    for (const r of steps) stream = stream.concat(Array(12).fill(Math.max(full - pmt(loan, r, years), 0)));
+    return pv(stream, mkt);
+  }
+  function quantile(v, q) {
+    if (v.length === 1) return v[0];
+    const pos = q * (v.length - 1), lo = Math.floor(pos), hi = Math.min(lo + 1, v.length - 1);
+    return v[lo] + (v[hi] - v[lo]) * (pos - lo);
+  }
+  function median(v) { const n = v.length, m = Math.floor(n / 2); return n % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+  function days(a, b) { return Math.round((new Date(a + "T00:00:00Z") - new Date(b + "T00:00:00Z")) / 86400000); }
+
+  function adjustComps(comps, sqft, asOf, apprPct) {
+    const out = [];
+    for (const c of comps) {
+      if (!(c.sqft > 0) || !(c.price > 0) || !c.sale_date) continue;
+      const age = days(asOf, c.sale_date);
+      if (age < 0 || age > MAX_AGE_DAYS) continue;
+      const months = age / 30.44, ppsf = c.price / c.sqft;
+      const adj = ppsf * Math.pow(1 + apprPct / 100, months / 12) * Math.pow(c.sqft / sqft, SIZE_ELASTICITY);
+      const gap = Math.abs(c.sqft - sqft) / sqft;
+      out.push({ comp: c, ppsfRaw: ppsf, ppsfAdjusted: adj, months, weight: 1 / (1 + months / 6) / (1 + 2 * gap) });
+    }
+    return out;
+  }
+
+  function scenario(name, price, rate, q, m, relief = 0) {
+    const down = price * m.down_payment_pct / 100, loan = price - down;
+    const s = { name, price, rate, loan, down,
+      pi: pmt(loan, rate, m.term_years), tax: price * q.tax_rate / 100 / 12, hoa: q.hoa_monthly,
+      ins: m.insurance_yearly / 12, pmi: m.down_payment_pct < 20 ? loan * m.pmi_rate / 100 / 12 : 0, relief };
+    s.total = s.pi + s.tax + s.hoa + s.ins + s.pmi;
+    return s;
+  }
+  function holdCost(s, m, extraCash = 0) {
+    const months = Math.round(m.hold_years * 12);
+    return s.down + s.total * months - s.relief * Math.min(months, 12)
+      + balanceAfter(s.loan, s.rate, months, m.term_years) - extraCash;
+  }
+
+  function withDefaults(q, m) {
+    q = Object.assign({ lot_premium: 0, paid_upgrades: 0, hoa_monthly: 0, tax_rate: 1.1, incentives: [], price_history: [] }, q);
+    m = Object.assign({ down_payment_pct: 10, term_years: 30, hold_years: 7, insurance_yearly: 0, pmi_rate: 0.5,
+      appreciation_pct: 0, as_of: new Date().toISOString().slice(0, 10) }, m);
+    return [q, m];
+  }
+
+  function runCheck(quote, comps, market) {
+    const [q, m] = withDefaults(quote, market);
+    const warnings = [], signals = [];
+    const loanGuess = q.price * (1 - m.down_payment_pct / 100);
+    let builderRate = m.outside_rate, steps = [];
+    const values = q.incentives.map(i => {
+      let v;
+      if (CASH.has(i.kind)) v = Number(i.amount) || 0;
+      else if (i.kind === "rate_buydown") { builderRate = Math.min(builderRate, i.rate); v = buydownValue(loanGuess, m.outside_rate, i.rate, m.hold_years, m.term_years); }
+      else if (i.kind === "temp_buydown") { steps = i.step_rates.slice(); v = tempBuydownValue(loanGuess, m.outside_rate, i.step_rates, m.term_years); }
+      else throw new Error("unknown incentive kind: " + i.kind);
+      return { kind: i.kind, value: v, tied: !!i.requires_builder_lender, note: i.note || "" };
+    });
+    const total = values.reduce((s, v) => s + v.value, 0);
+    const priceCuts = q.incentives.filter(i => i.kind === "price_cut").reduce((s, i) => s + i.amount, 0);
+    const credits = q.incentives.filter(i => ["closing_credit", "upgrade_credit", "other_cash"].includes(i.kind)).reduce((s, i) => s + i.amount, 0);
+    const effective = q.price + q.paid_upgrades - total;
+
+    const contract = q.price + q.paid_upgrades - priceCuts;
+    let relief = 0;
+    if (steps.length) {
+      const l = contract * (1 - m.down_payment_pct / 100);
+      relief = Math.max(pmt(l, builderRate, m.term_years) - pmt(l, steps[0], m.term_years), 0);
+    }
+    const builder = scenario("Builder package", contract, builderRate, q, m, relief);
+    const holdBuilder = holdCost(builder, m, credits);
+    let outside = null, holdOutside = null;
+    if (values.some(v => v.tied) || builderRate < m.outside_rate || steps.length) {
+      outside = scenario("Same money as a price cut, outside lender", q.price + q.paid_upgrades - total, m.outside_rate, q, m);
+      holdOutside = holdCost(outside, m);
+      warnings.push("The outside option assumes the builder would give the same dollars as a price cut. Ask the builder in writing; many will offer less without their lender.");
+    }
+
+    const adj = adjustComps(comps, q.sqft, m.as_of, m.appreciation_pct);
+    let range = null, position = "no comps", gap = null;
+    if (adj.length) {
+      const v = adj.map(a => a.ppsfAdjusted).sort((a, b) => a - b);
+      const lo = v.length < 3 ? v[0] : quantile(v, 0.25), hi = v.length < 3 ? v[v.length - 1] : quantile(v, 0.75);
+      range = { lowPpsf: lo, midPpsf: median(v), highPpsf: hi, count: v.length, used: adj,
+        low: lo * q.sqft, mid: median(v) * q.sqft, high: hi * q.sqft };
+      position = effective < range.low ? "below range" : effective > range.high ? "above range" : "within range";
+      gap = effective - range.mid;
+      if (range.count < 3) warnings.push(`Only ${range.count} usable sale(s) in the last 12 months, so the range is rough.`);
+      const dropped = comps.length - adj.length;
+      if (dropped) warnings.push(`${dropped} sale(s) left out because they were over 12 months old or incomplete.`);
+    } else warnings.push("No usable sales from the last 12 months, so there is no price range.");
+
+    const money = x => "$" + Math.round(x).toLocaleString("en-US");
+    if (q.days_on_market >= 60) signals.push(`On the market ${q.days_on_market} days, which usually means room to ask for more.`);
+    if (q.price_history.length) {
+      const peak = Math.max(...q.price_history);
+      if (peak > q.price) signals.push(`Asking price is down ${money(peak - q.price)} from a high of ${money(peak)}.`);
+      const last = q.price_history[q.price_history.length - 1];
+      if (last < q.price) signals.push(`Asking price went up from ${money(last)}, so ask the builder to confirm the price in writing.`);
+    }
+    if (q.similar_unsold) signals.push(`${q.similar_unsold} similar home(s) in the community are still for sale.`);
+    if (position === "above range") signals.push(`The effective price is about ${money(gap)} above the middle of recent sales.`);
+    if (q.tax_rate >= 1.5) signals.push(`Total tax rate of ${q.tax_rate.toFixed(2)}% includes special taxes such as Mello-Roos, about ${money(q.price * (q.tax_rate - 1.1) / 100 / 12)} a month above a typical 1.1%.`);
+
+    return { quote: q, market: m, incentives: values, incentiveTotal: total, effectivePrice: effective,
+      effectivePpsf: effective / q.sqft, askingPpsf: q.price / q.sqft, range, position, gap,
+      builder, outside, holdBuilder, holdOutside, signals, warnings };
+  }
+
+  const api = { pmt, pv, balanceAfter, buydownValue, tempBuydownValue, adjustComps, runCheck };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.NewbuildCheck = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = x => (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
+const LABELS = {price_cut:"Price cut",closing_credit:"Closing cost credit",upgrade_credit:"Upgrade credit",rate_buydown:"Rate buydown (permanent)",temp_buydown:"Temporary buydown (e.g. 2-1)",other_cash:"Other credit"};
+const today = new Date().toISOString().slice(0,10);
+
+function incRow(i = {kind:"closing_credit"}) {
+  const d = document.createElement("div"); d.className = "row inc";
+  const val = i.kind === "rate_buydown" ? (i.rate ?? "") : i.kind === "temp_buydown" ? (i.step_rates||[]).join(", ") : (i.amount ?? "");
+  d.innerHTML = `<label>Type<select class="k">${Object.entries(LABELS).map(([k,v])=>`<option value="${k}"${k===i.kind?" selected":""}>${v}</option>`).join("")}</select></label>
+  <label class="vl">Amount ($)<input class="v" inputmode="decimal" value="${esc(val)}"></label>
+  <label class="chk"><input type="checkbox" class="t"${i.requires_builder_lender?" checked":""}>Needs builder's lender</label>
+  <button class="x" title="Remove">✕</button>`;
+  const sync = () => { const k = d.querySelector(".k").value; d.querySelector(".vl").firstChild.textContent = k==="rate_buydown" ? "Rate you get (%)" : k==="temp_buydown" ? "Yearly rates (%), e.g. 4.75, 5.75" : "Amount ($)"; };
+  d.querySelector(".k").onchange = sync; sync();
+  d.querySelector(".x").onclick = () => d.remove();
+  $("incs").appendChild(d);
+}
+function compRow(c = {}) {
+  const d = document.createElement("div"); d.className = "row comp";
+  d.innerHTML = `<label>Address<input class="a" value="${esc(c.address||"")}"></label>
+  <label>Sale price ($)<input class="p" inputmode="decimal" value="${c.price??""}"></label>
+  <label>Sq ft<input class="s" inputmode="decimal" value="${c.sqft??""}"></label>
+  <label>Sale date<input class="d" type="date" value="${c.sale_date||""}"></label>
+  <button class="x" title="Remove">✕</button>`;
+  d.querySelector(".x").onclick = () => d.remove();
+  $("comps").appendChild(d);
+}
+const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? undefined : v; };
+
+function load(ex) {
+  const q = ex.quote, m = ex.market;
+  $("name").value = q.name || "";
+  for (const k of ["price","sqft","lot_premium","paid_upgrades","hoa_monthly","tax_rate","days_on_market","similar_unsold"]) $(k).value = q[k] ?? "";
+  $("prev_price").value = q.price_history && q.price_history.length ? Math.max(...q.price_history) : "";
+  $("incs").innerHTML = ""; (q.incentives||[]).forEach(incRow);
+  $("comps").innerHTML = ""; ex.comps.forEach(compRow);
+  for (const k of ["outside_rate","down_payment_pct","hold_years","insurance_yearly","appreciation_pct","as_of"]) $(k).value = m[k] ?? "";
+  run();
+}
+
+function gather() {
+  const incentives = [...document.querySelectorAll("#incs .row")].map(d => {
+    const kind = d.querySelector(".k").value, raw = d.querySelector(".v").value, t = d.querySelector(".t").checked;
+    if (kind === "rate_buydown") return {kind, rate: parseFloat(raw), requires_builder_lender: t};
+    if (kind === "temp_buydown") return {kind, step_rates: raw.split(/[,\s]+/).map(parseFloat).filter(x=>!isNaN(x)), requires_builder_lender: t};
+    return {kind, amount: parseFloat(raw) || 0, requires_builder_lender: t};
+  }).filter(i => !(i.kind==="rate_buydown" && isNaN(i.rate)) && !(i.kind==="temp_buydown" && !i.step_rates.length));
+  const comps = [...document.querySelectorAll("#comps .row")].map(d => ({
+    address: d.querySelector(".a").value || "Sale", price: parseFloat(d.querySelector(".p").value),
+    sqft: parseFloat(d.querySelector(".s").value), sale_date: d.querySelector(".d").value }));
+  const prev = num("prev_price");
+  const quote = { name: $("name").value || "This home", price: num("price"), sqft: num("sqft"),
+    lot_premium: num("lot_premium")||0, paid_upgrades: num("paid_upgrades")||0, hoa_monthly: num("hoa_monthly")||0,
+    tax_rate: num("tax_rate") ?? 1.1, days_on_market: num("days_on_market"), similar_unsold: num("similar_unsold"),
+    price_history: prev ? [prev] : [], incentives };
+  const market = { outside_rate: num("outside_rate"), down_payment_pct: num("down_payment_pct") ?? 10, hold_years: num("hold_years") ?? 7,
+    insurance_yearly: num("insurance_yearly") || 0, appreciation_pct: num("appreciation_pct") || 0, as_of: $("as_of").value || today };
+  return {quote, comps, market};
+}
+
+function run() {
+  const {quote, comps, market} = gather();
+  const out = $("results");
+  if (!(quote.price > 0) || !(quote.sqft > 0) || !(market.outside_rate > 0)) {
+    out.innerHTML = `<h2>Result</h2><p class="muted">Enter at least the price, square feet and an outside lender rate.</p>`; return;
+  }
+  const r = NewbuildCheck.runCheck(quote, comps, market);
+  const cls = {"below range":"below","within range":"within","above range":"above","no comps":"none"}[r.position];
+  let h = `<h2>Result</h2><p class="verdict"><span class="pill ${cls}">${r.position === "no comps" ? "No price range" : r.position[0].toUpperCase()+r.position.slice(1)}</span></p>`;
+  if (r.range) {
+    h += `<p>The effective price of <b>${money(r.effectivePrice)}</b> compares with an estimated range of <b>${money(r.range.low)} to ${money(r.range.high)}</b> from ${r.range.count} recent sale${r.range.count>1?"s":""}.</p>`;
+    const lo = Math.min(r.range.low, r.effectivePrice) * 0.97, hi = Math.max(r.range.high, r.effectivePrice) * 1.03, pct = x => ((x-lo)/(hi-lo)*100).toFixed(1)+"%";
+    h += `<div class="scale"><div class="band" style="left:${pct(r.range.low)};width:calc(${pct(r.range.high)} - ${pct(r.range.low)})"></div>
+      <div class="mark" style="left:${pct(r.effectivePrice)}"></div><small style="left:${pct(r.effectivePrice)}">this home</small></div><br>`;
+  } else h += `<p>Effective price: <b>${money(r.effectivePrice)}</b>. Add recent sales to see a range.</p>`;
+
+  h += `<table><tr><td>Asking price</td><td>${money(quote.price)} (${money(r.askingPpsf)}/sq ft)</td></tr>`;
+  if (quote.lot_premium) h += `<tr><td>&nbsp;&nbsp;includes lot premium</td><td>${money(quote.lot_premium)}</td></tr>`;
+  if (quote.paid_upgrades) h += `<tr><td>Paid upgrades</td><td>+${money(quote.paid_upgrades)}</td></tr>`;
+  for (const v of r.incentives) h += `<tr><td>${LABELS[v.kind]}${v.tied?" <span class='muted'>(builder's lender)</span>":""}</td><td>−${money(v.value)}</td></tr>`;
+  h += `<tr><td><b>Effective price</b></td><td><b>${money(r.effectivePrice)}</b> (${money(r.effectivePpsf)}/sq ft)</td></tr></table>`;
+  if (!r.incentives.length) h += `<p class="muted">No incentives entered. Ask the builder what they're offering this month.</p>`;
+
+  h += `<h3>Monthly cost</h3>`;
+  const card = (s, win) => `<div class="card${win?" winner":""}"><span class="muted">${s.name}</span><b>${money(s.total)}/mo</b>
+    <span class="muted">${s.rate.toFixed(2)}% on ${money(s.price)}${s.relief?`, first year about ${money(s.total - s.relief)}`:""}</span></div>`;
+  if (r.outside) {
+    const diff = r.holdOutside - r.holdBuilder, builderWins = diff > 0;
+    h += `<div class="cards">${card(r.builder, builderWins)}${card(r.outside, !builderWins)}</div>
+      <p>Over ${market.hold_years} years, the <b>${builderWins ? "builder package" : "price cut with an outside lender"}</b> costs about <b>${money(Math.abs(diff))}</b> less, counting payments and the loan balance left.</p>`;
+  } else h += `<div class="cards">${card(r.builder, false)}</div>`;
+  h += `<p class="muted">Loan ${money(r.builder.pi)}, tax ${money(r.builder.tax)}, HOA ${money(r.builder.hoa)}, insurance ${money(r.builder.ins)}, mortgage insurance ${money(r.builder.pmi)} (builder package, ${market.down_payment_pct}% down).</p>`;
+
+  if (r.range) {
+    h += `<h3>Sales used</h3><table>`;
+    for (const a of [...r.range.used].sort((x,y)=>y.weight-x.weight))
+      h += `<tr><td>${esc(a.comp.address)}<br><span class="muted">${money(a.comp.price)}, ${Math.round(a.comp.sqft).toLocaleString()} sq ft, ${a.comp.sale_date}</span></td><td>${money(a.ppsfAdjusted)}/sq ft adjusted</td></tr>`;
+    h += `</table>`;
+  }
+  if (r.signals.length) h += `<h3>Room to negotiate</h3><ul>${r.signals.map(s=>`<li>${s}</li>`).join("")}</ul>`;
+  if (r.warnings.length) h += `<h3>Keep in mind</h3><ul>${r.warnings.map(s=>`<li>${s}</li>`).join("")}</ul>`;
+  h += `<p class="fine">This is an estimated range from recent nearby sales, not an appraisal, and it isn't real estate, legal or lending advice. Check the sales used and get every price and incentive from the builder in writing.</p>`;
+  out.innerHTML = h;
+  if (window.innerWidth < 900) out.scrollIntoView({behavior:"smooth"});
+}
+
+const EXAMPLES = {"demo": {"_about": "DEMO DATA. Made-up home and sales to show how a builder lender buydown is compared with a price cut. Not real homes.", "quote": {"name": "Demo Plan 2, Lot 14", "price": 720000, "sqft": 2200, "beds": 4, "lot_premium": 15000, "paid_upgrades": 25000, "hoa_monthly": 180, "tax_rate": 1.8, "days_on_market": 75, "price_history": [745000], "similar_unsold": 4, "incentives": [{"kind": "rate_buydown", "rate": 4.99, "requires_builder_lender": true, "note": "30-year fixed with builder's lender"}, {"kind": "closing_credit", "amount": 10000, "requires_builder_lender": true}]}, "comps": [{"address": "Demo resale A", "price": 705000, "sqft": 2150, "sale_date": "2026-11-02"}, {"address": "Demo resale B", "price": 690000, "sqft": 2050, "sale_date": "2026-10-15"}, {"address": "Demo resale C", "price": 760000, "sqft": 2400, "sale_date": "2026-09-28"}, {"address": "Demo new build D", "price": 735000, "sqft": 2250, "sale_date": "2026-08-30", "new_build": true}, {"address": "Demo resale E", "price": 650000, "sqft": 1900, "sale_date": "2026-07-12"}, {"address": "Demo resale F (too old)", "price": 600000, "sqft": 2100, "sale_date": "2025-06-01"}], "market": {"outside_rate": 6.75, "down_payment_pct": 10, "hold_years": 7, "insurance_yearly": 1800, "as_of": "2026-12-15", "rate_source": "demo assumption"}}};
+document.querySelectorAll(".ex").forEach(b => b.onclick = () => load(EXAMPLES[b.dataset.ex]));
+$("addInc").onclick = () => incRow(); $("addComp").onclick = () => compRow(); $("run").onclick = run;
+$("as_of").value = today; $("down_payment_pct").value = 10; $("hold_years").value = 7; $("tax_rate").value = 1.1;
+compRow(); compRow(); compRow();
+</script>
+</body>
+</html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Learning: understand how the stock market works, in 14 weeks</title>
+<meta name="description" content="A self-paced way to learn how the stock market works: a 14-week plan, sample lessons, an interactive dashboard with a final test and a Benner cycle tab. General education, not financial advice.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4338ca">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234338ca'/%3E%3Cpath d='M7 22c3-8 6-8 9-4s6 4 9-6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fbfaf7;--bg2:#f3f1ec;--surface:#ffffff;--line:rgba(20,20,40,.11);
+  --text:#14142b;--muted:#4a4a63;--accent:#4338ca;--accent-ink:#ffffff;--accent-soft:rgba(67,56,202,.09);
+  --sell:#b45309;--buy:#047857;--panic:#b91c1c;
+  --radius:20px;--max:1120px;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e0f1a;--bg2:#141627;--surface:#181a2e;--line:rgba(255,255,255,.10);
+  --text:#eceaf6;--muted:#aeb0c8;--accent:#a5b4fc;--accent-ink:#14142b;--accent-soft:rgba(165,180,252,.12);
+  --sell:#fbbf24;--buy:#6ee7b7;--panic:#fca5a5}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;z-index:10}
+.skip:focus{left:12px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-.01em}
+.nav ul{display:none;list-style:none;margin:0;padding:0;gap:24px}
+.nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem}
+.nav ul a:hover{color:var(--text)}
+@media (min-width:880px){.nav ul{display:flex}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid transparent;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px -10px var(--accent)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--text)}
+.btn-sm{padding:8px 14px;font-size:.9rem}
+.hero{position:relative;overflow:hidden;padding:76px 0 64px}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:620px;background:radial-gradient(520px 300px at 12% 20%,var(--accent-soft),transparent 70%),radial-gradient(480px 280px at 90% 0%,rgba(16,185,129,.10),transparent 70%);pointer-events:none}
+.hero-grid{position:relative;display:grid;gap:44px;align-items:center}
+@media (min-width:980px){.hero-grid{grid-template-columns:1.08fr 1fr}}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.2rem,5.4vw,3.8rem);line-height:1.05;letter-spacing:-.02em;margin:18px 0 18px}
+h1 span{color:var(--accent)}
+.lead{font-size:1.15rem;color:var(--muted);max-width:35em;margin:0 0 28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:32px 0 0;max-width:30em}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stats b{display:block;font-family:var(--serif);font-size:1.6rem;line-height:1.1}
+.stats span{font-size:.82rem;color:var(--muted)}
+.art{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 30px 70px -40px rgba(20,20,60,.45)}
+.art svg{display:block;width:100%;height:auto}
+.art figcaption{font-size:.85rem;color:var(--muted);margin-top:10px}
+section{padding:76px 0}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.12;letter-spacing:-.015em;margin:0 0 14px}
+.sub{color:var(--muted);max-width:40em;margin:0 0 36px;font-size:1.06rem}
+.grid{display:grid;gap:18px}
+@media (min-width:720px){.g2{grid-template-columns:repeat(2,1fr)}}
+.piece{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-decoration:none;color:var(--text);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.piece:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 18px 40px -26px var(--accent)}
+.piece:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.piece .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.piece h3{margin:6px 0 0;font-size:1.2rem;letter-spacing:-.01em}
+.piece p{margin:0;color:var(--muted)}
+.piece .go{margin-top:auto;padding-top:8px;font-weight:600;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+.piece .path{font:600 .78rem var(--mono);color:var(--muted)}
+.parts{display:grid;gap:18px}
+@media (min-width:900px){.parts{grid-template-columns:3fr 5fr 6fr}}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden}
+.part::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--accent);opacity:.75}
+.part:nth-child(2)::before{opacity:.5}.part:nth-child(3)::before{opacity:.3}
+.part .wk{font:600 .8rem var(--mono);color:var(--accent)}
+.part h3{margin:6px 0 12px;font-size:1.12rem}
+.part ol{margin:0;padding-left:1.3em;color:var(--muted)}
+.part li{margin:4px 0}
+.note{margin-top:18px;color:var(--muted);font-size:.95rem}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0;list-style:none}
+.tabs li{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.92rem;font-weight:500}
+.feat{display:grid;gap:18px}
+@media (min-width:720px){.feat{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1020px){.feat{grid-template-columns:repeat(3,1fr)}}
+.fc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.fc h3{margin:0 0 6px;font-size:1.04rem}
+.fc p{margin:0;color:var(--muted);font-size:.96rem}
+.benner{display:grid;gap:34px;align-items:start}
+@media (min-width:960px){.benner{grid-template-columns:1fr 1.1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0 0;padding:0;list-style:none;font-size:.9rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.score{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;overflow-x:auto}
+.score table{width:100%;border-collapse:collapse;font-size:.94rem;min-width:420px}
+.score caption{text-align:left;font-weight:600;margin-bottom:10px}
+.score th,.score td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.score th{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.score tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid currentColor}
+.t-hit{color:var(--buy)}.t-miss{color:var(--panic)}.t-late{color:var(--sell)}
+.score .foot{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+.lens{border-left:4px solid var(--accent);padding:4px 0 4px 18px;margin:22px 0 0;font-family:var(--serif);font-size:1.2rem;line-height:1.45}
+.wait{display:grid;gap:18px}
+@media (min-width:820px){.wait{grid-template-columns:repeat(3,1fr)}}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.col h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:1.05rem}
+.col p{margin:0;color:var(--muted)}
+.honest{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+@media (min-width:820px){.honest{grid-template-columns:repeat(2,1fr)}}
+.honest li{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.honest svg{flex:none;color:var(--accent);margin-top:2px}
+.honest b{display:block;margin-bottom:2px}
+.honest span{color:var(--muted);font-size:.96rem}
+.final{text-align:center;padding:88px 0}
+.final .cta-row{justify-content:center}
+.disclaimer{max-width:46em;margin:28px auto 0;font-size:.9rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.88rem}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}
+footer nav a{color:var(--muted);margin-right:16px}
+.rise{animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.6s ease forwards .2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body><a href="/projects/" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#111827;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">&larr; All projects</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Market Learning, back to top">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><path d="M7 22c3-8 6-8 9-4s6 4 9-6" fill="none" stroke="var(--accent-ink)" stroke-width="3" stroke-linecap="round"/></svg>
+      Market Learning
+    </a>
+    <ul>
+      <li><a href="#pieces">What's inside</a></li>
+      <li><a href="#path">14-week path</a></li>
+      <li><a href="#benner">Benner cycle</a></li>
+      <li><a href="#honest">Read this first</a></li>
+    </ul>
+    <a class="btn btn-primary btn-sm" href="dashboard/">Open the dashboard</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="rise">
+      <span class="kicker">General education about markets. Not financial advice.</span>
+      <h1>Understand how the stock market <span>really works</span>, one week at a time.</h1>
+      <p class="lead">A 14-week plan, short lessons with worked examples, and an interactive dashboard where you try each idea with your own numbers, then prove it with a final test.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="dashboard/">Open the dashboard
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn-ghost" href="course/">Read the sample lessons</a>
+      </div>
+      <div class="stats" aria-label="At a glance">
+        <div><b>14</b><span>weeks, 13 modules</span></div>
+        <div><b>3</b><span>45-minute sessions a week</span></div>
+        <div><b>20</b><span>question final test</span></div>
+      </div>
+    </div>
+    <figure class="art rise" style="margin:0">
+      <svg viewBox="0 0 520 330" role="img" aria-labelledby="h-t h-d">
+        <title id="h-t">From the basics to how people earn from markets</title>
+        <desc id="h-d">A rising, wavy line runs across three bands labelled Part 1, How the market works, weeks 1 to 3; Part 2, What moves it, weeks 4 to 8; and Part 3, How people make money, weeks 9 to 14. A flag marks the final test at the end.</desc>
+        <defs>
+          <linearGradient id="fillg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect x="20" y="24" width="96" height="236" rx="12" fill="var(--accent)" opacity=".05"/>
+        <rect x="124" y="24" width="160" height="236" rx="12" fill="var(--accent)" opacity=".08"/>
+        <rect x="292" y="24" width="208" height="236" rx="12" fill="var(--accent)" opacity=".12"/>
+        <path d="M20 232 C60 226 76 214 104 206 S150 196 172 176 S214 186 238 158 S280 132 302 140 S350 110 376 98 S430 92 452 70 S488 58 500 50 L500 260 L20 260Z" fill="url(#fillg)"/>
+        <path class="draw" d="M20 232 C60 226 76 214 104 206 S150 196 172 176 S214 186 238 158 S280 132 302 140 S350 110 376 98 S430 92 452 70 S488 58 500 50" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/>
+        <g fill="var(--surface)" stroke="var(--accent)" stroke-width="3"><circle cx="104" cy="206" r="6"/><circle cx="238" cy="158" r="6"/><circle cx="376" cy="98" r="6"/></g>
+        <path d="M500 50V20" stroke="var(--text)" stroke-width="2"/><path d="M500 20h-26l6 7-6 7h26z" fill="var(--accent)"/>
+        <g font-family="system-ui,sans-serif" fill="currentColor">
+          <text x="30" y="286" font-size="13" font-weight="700">Part 1</text><text x="30" y="304" font-size="11.5" opacity=".75">Weeks 1–3</text>
+          <text x="134" y="286" font-size="13" font-weight="700">Part 2</text><text x="134" y="304" font-size="11.5" opacity=".75">Weeks 4–8</text>
+          <text x="302" y="286" font-size="13" font-weight="700">Part 3</text><text x="302" y="304" font-size="11.5" opacity=".75">Weeks 9–14</text>
+          <text x="396" y="40" font-size="12" font-weight="600" fill="var(--accent)">Final test</text>
+        </g>
+      </svg>
+      <figcaption>The course path. An illustration, not market data.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="pieces" class="alt">
+  <div class="wrap">
+    <p class="eyebrow">What's inside</p>
+    <h2>Two pieces that work together</h2>
+    <p class="sub">Study each week's lesson and keep the dashboard open while you work.</p>
+    <div class="grid g2">
+      <a class="piece" href="dashboard/">
+        <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="12" width="7" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="16" width="7" height="5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="path">dashboard/</span>
+        <h3>Market learning dashboard</h3>
+        <p>Dated charts for indexes, rates, inflation and sectors, a Benner cycle tab, a savings simulator, a Lessons tab with a small tool for every module, a progress tracker and the final test.</p>
+        <span class="go">Open the dashboard <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="piece" href="course/">
+        <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <span class="path">course/</span>
+        <h3>Sample lessons</h3>
+        <p>The first three lessons in full: building blocks, how prices move, and returns, risk and compounding. Each is a 10-minute read with a worked example, a try-it task and a 5-question quiz.</p>
+        <span class="go">Read the lessons <span aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="path">
+  <div class="wrap">
+    <p class="eyebrow">The 14-week path</p>
+    <h2>From "what is a stock?" to how people earn from markets</h2>
+    <p class="sub">Three short sessions a week, with weeks 7 and 14 kept light for review and at least two study-free days every week. Every trading or options exercise stays on paper while you learn.</p>
+    <div class="parts">
+      <article class="part">
+        <span class="wk">Weeks 1–3</span>
+        <h3>Part 1: How the market works</h3>
+        <ol>
+          <li>Market building blocks</li>
+          <li>How prices move</li>
+          <li>Returns, risk and compounding</li>
+        </ol>
+      </article>
+      <article class="part">
+        <span class="wk">Weeks 4–8</span>
+        <h3>Part 2: What moves it</h3>
+        <ol start="4">
+          <li>The Fed, interest rates and inflation</li>
+          <li>Earnings and company analysis</li>
+          <li>Sectors and the economic cycle</li>
+          <li>Geopolitics and policy</li>
+          <li>Market cycles, history and the Benner lens</li>
+        </ol>
+      </article>
+      <article class="part">
+        <span class="wk">Weeks 9–14</span>
+        <h3>Part 3: How people make money</h3>
+        <ol start="9">
+          <li>Long-term index investing</li>
+          <li>Dividends and income</li>
+          <li>Active trading and its risks</li>
+          <li>Options basics</li>
+          <li>Businesses built on market knowledge</li>
+        </ol>
+      </article>
+    </div>
+    <p class="note">Finish with the final test on the dashboard: 20 questions drawn from all 13 modules. Score 16 of 20 (80%) to pass, and retake it as often as you like.</p>
+  </div>
+</section>
+
+<section class="alt" id="dashboard">
+  <div class="wrap">
+    <p class="eyebrow">The dashboard</p>
+    <h2>Learn by poking at real numbers</h2>
+    <p class="sub">Each tab matches modules in the plan. Tap a headline number to redraw the big chart with that figure. Your progress, scenarios and test score are saved in your own browser.</p>
+    <ul class="tabs" aria-label="Dashboard tabs">
+      <li>Indexes</li><li>Rates and inflation</li><li>Sectors</li><li>Benner cycle</li><li>News</li><li>My money</li><li>Lessons</li>
+    </ul>
+    <div class="feat">
+      <div class="fc"><h3>"Why it moved" on every tab</h3><p>Plain explanations next to each chart, so a number always comes with its reason.</p></div>
+      <div class="fc"><h3>A tool for every module</h3><p>The Lessons tab has a small calculator or chart for each module and a box to tick when you finish.</p></div>
+      <div class="fc"><h3>What-if savings scenarios</h3><p>On My money, build and save hypothetical plans, add a 2008-style crash or an inflation year, and compare them on one chart.</p></div>
+      <div class="fc"><h3>Money milestones</h3><p>Watch a marker travel to the year a plan would pass $100, $1,000 and on to $1 million, and what would get it there sooner.</p></div>
+      <div class="fc"><h3>Buy now or wait?</h3><p>Type what you're weighing and get the points for buying now, the points for waiting and what to check. It never tells you what to do.</p></div>
+      <div class="fc"><h3>A final test that counts</h3><p>20 questions, an 80% pass mark, and a progress bar that fills as you work through all 14 weeks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="benner">
+  <div class="wrap benner">
+    <div>
+      <p class="eyebrow">The Benner cycle tab</p>
+      <h2>An 1875 chart, used as a question, not a timer</h2>
+      <p class="sub" style="margin-bottom:18px">Samuel Benner's chart marks "good times" to sell, "hard times" to buy and panic years. The dashboard shows the signal for any year, scores how past signals did, compares following them with simply holding, and sketches how the S&amp;P 500 would look through 2040 if the cycle held. It also explains where the chart missed.</p>
+      <figure class="art" style="margin:0;padding:18px">
+        <svg viewBox="0 0 500 150" role="img" aria-labelledby="b-t b-d">
+          <title id="b-t">What Benner's chart marks for 2026 to 2040</title>
+          <desc id="b-d">A timeline from 2026 to 2040. Benner's 1875 chart marks 2026 and 2034 as good times, sell years; 2032 and 2039 as hard times, buy years; and 2035 as a panic year. These are what the old chart says, not a forecast.</desc>
+          <path d="M20 80H480" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/>
+          <g font-family="system-ui,sans-serif" font-size="11" fill="currentColor" opacity=".75">
+            <text x="13" y="108">2026</text><text x="204" y="108">2032</text><text x="262" y="108">2034</text><text x="303" y="108">2035</text><text x="427" y="108">2039</text><text x="462" y="108">2040</text>
+          </g>
+          <circle cx="26" cy="80" r="8" fill="var(--sell)"/>
+          <circle cx="217" cy="80" r="8" fill="var(--buy)"/>
+          <circle cx="281" cy="80" r="8" fill="var(--sell)"/>
+          <circle cx="313" cy="80" r="8" fill="var(--panic)"/>
+          <circle cx="440" cy="80" r="8" fill="var(--buy)"/>
+          <circle cx="472" cy="80" r="4" fill="currentColor" opacity=".35"/>
+          <g font-family="system-ui,sans-serif" font-size="12.5" font-weight="600" text-anchor="middle">
+            <text x="30" y="58" fill="var(--sell)">Sell</text>
+            <text x="217" y="58" fill="var(--buy)">Buy</text>
+            <text x="276" y="42" fill="var(--sell)">Sell</text>
+            <text x="318" y="58" fill="var(--panic)">Panic</text>
+            <text x="440" y="58" fill="var(--buy)">Buy</text>
+          </g>
+          <text x="20" y="138" font-family="system-ui,sans-serif" font-size="11.5" fill="currentColor" opacity=".75">What the 1875 chart says. Not a forecast.</text>
+        </svg>
+      </figure>
+      <ul class="legend" aria-label="Legend">
+        <li><i style="background:var(--sell)"></i>Good times (sell)</li>
+        <li><i style="background:var(--buy)"></i>Hard times (buy)</li>
+        <li><i style="background:var(--panic)"></i>Panic year</li>
+      </ul>
+    </div>
+    <div>
+      <div class="score">
+        <table>
+          <caption>A rough check against market history</caption>
+          <thead><tr><th scope="col">Year</th><th scope="col">Chart said</th><th scope="col">What happened</th></tr></thead>
+          <tbody>
+            <tr><td>2023</td><td>Hard times, buy</td><td>Strong rally in 2023 and 2024 <span class="tag t-hit">Hit</span></td></tr>
+            <tr><td>2019</td><td>Panic</td><td>Crash came in early 2020 <span class="tag t-late">A year late</span></td></tr>
+            <tr><td>2016</td><td>Good times, sell</td><td>Stocks kept climbing <span class="tag t-miss">Miss</span></td></tr>
+            <tr><td>2012</td><td>Hard times, buy</td><td>Good entry point <span class="tag t-hit">Hit</span></td></tr>
+            <tr><td>2007</td><td>Good times, sell</td><td>Market peaked in October <span class="tag t-hit">Hit</span></td></tr>
+            <tr><td>2005</td><td>Hard times, buy</td><td>The 2008 crash was still ahead <span class="tag t-miss">Miss</span></td></tr>
+            <tr><td>1999</td><td>Panic</td><td>Dot-com crash began in 2000 <span class="tag t-late">A year late</span></td></tr>
+            <tr><td>1927</td><td>Panic</td><td>The crash came in 1929 <span class="tag t-late">Two years late</span></td></tr>
+          </tbody>
+        </table>
+        <p class="foot">From the business plan's approximate check, not a formal test. Stocks rise in roughly three years out of four, so "buy" years look good partly by default.</p>
+      </div>
+      <p class="lens">The Benner cycle is a lens, not a forecast. Use it to ask "does today look late-cycle?", and let real data drive any decision.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="wait">
+  <div class="wrap">
+    <p class="eyebrow">Buy now or wait?</p>
+    <h2>A way of thinking, not a tip</h2>
+    <p class="sub">Timing is the question new investors ask most. Instead of an answer, the tool on the My money tab lays out both sides and the checks that matter, using the questions you answer about your situation.</p>
+    <div class="wait">
+      <div class="col"><h3><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--buy)"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Points for buying now</h3><p>Time in the market, how a long horizon softens one bad starting year, and how a broad fund spreads the risk over hundreds of companies.</p></div>
+      <div class="col"><h3><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--sell)"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Points for waiting</h3><p>An emergency fund or card debt to sort out first, money you may need within three years, and the rate and sector moves in the December 2026 snapshot.</p></div>
+      <div class="col"><h3><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>What to check first</h3><p>Why the thing you're weighing moved this year and whether those reasons still hold. For a single stock, its price against its profits and how much of your money would ride on it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="honest">
+  <div class="wrap">
+    <p class="eyebrow">Read this first</p>
+    <h2>Honest about what this is</h2>
+    <ul class="honest">
+      <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Prices are snapshots, not live</b><span>Market figures are dated mid-December 2026 snapshots. They do not update by themselves.</span></div></li>
+      <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><div><b>Education, not advice</b><span>Nothing here says what you personally should buy or sell. For your own money, a fee-only adviser can look at the whole picture.</span></div></li>
+      <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c3-6 6-6 9 0s6 6 9 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>Benner is a lens</b><span>The chart has some famous hits and many misses by a year or two. It is context, never a trading signal.</span></div></li>
+      <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Every investment can lose money</b><span>The S&amp;P 500 has fallen about 50% or more from its peak twice since 2000. Worked examples use made-up companies and steady made-up rates.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="final alt">
+  <div class="wrap">
+    <h2>Week 1 starts with one question: what can you actually own?</h2>
+    <p class="sub" style="margin:0 auto 28px">Open the dashboard, pick the Indexes tab, and read Lesson 1 alongside it.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="dashboard/">Open the dashboard</a>
+      <a class="btn btn-ghost" href="course/">Start Lesson 1</a>
+    </div>
+    <p class="disclaimer"><strong>Not financial advice.</strong> Market Learning is general education about how markets work. It does not recommend any investment, makes no promise of returns, and its figures are mid-December 2026 snapshots that may be out of date.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <nav aria-label="Pages"><a href="dashboard/">Dashboard</a><a href="course/">Lessons</a></nav>
+    <span>No trackers on this page.</span>
+  </div>
+</footer>
+</body>
+</html>

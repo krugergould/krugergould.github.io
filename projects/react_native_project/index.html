@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>react_native_project — React Native Button demo</title>
+<meta name="description" content="A single-screen React Native app that shows the Button component&#x27;s main variations.">
+<meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234338ca'/%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#f6f7fb;--surface:#ffffff;--surface-2:#eef0f6;--text:#12141a;--muted:#4a5060;--border:#dde1ea;
+--accent:#4338ca;--accent-text:#3730a3;--on-accent:#ffffff;--rgb:67,56,202;--code-bg:#0f1219;--code-text:#e6e9f0;--code-muted:#9aa3b5;
+--radius:18px;--shadow:0 1px 2px rgba(16,20,30,.06),0 12px 32px -12px rgba(16,20,30,.18);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0d12;--surface:#12151d;--surface-2:#181c26;--text:#eef0f5;--muted:#a7adbb;--border:#262b38;
+--accent:#a5b4fc;--accent-text:#a5b4fc;--on-accent:#0b0d12;--shadow:0 1px 2px rgba(0,0,0,.4),0 16px 40px -16px rgba(0,0,0,.7)}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-text);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--text);padding:8px 14px;border-radius:8px;z-index:20}
+.skip:focus{left:12px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(var(--bg-rgb,246,247,251),.72);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--border)}
+@media (prefers-color-scheme:dark){header.top{--bg-rgb:11,13,18}}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em;color:var(--text);text-decoration:none}
+.brand .dot{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--accent),rgba(var(--rgb),.55));display:grid;place-items:center;color:var(--on-accent)}
+.top nav{display:flex;gap:6px;align-items:center}
+.top nav a.link{color:var(--muted);text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px}
+.top nav a.link:hover{color:var(--text);background:var(--surface-2)}
+@media (max-width:640px){.top nav a.link{display:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;line-height:1;padding:13px 20px;border-radius:12px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px -10px rgba(var(--rgb),.8)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 28px -10px rgba(var(--rgb),.9)}
+.btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.small{padding:9px 14px;font-size:14px;border-radius:10px}
+.hero{position:relative;overflow:hidden;padding:76px 0 64px}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto -10%;height:120%;background:radial-gradient(60% 50% at 20% 20%,rgba(var(--rgb),.20),transparent 70%),radial-gradient(40% 40% at 85% 10%,rgba(var(--rgb),.12),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:48px;align-items:center}
+@media (min-width:920px){.hero .wrap{grid-template-columns:1.05fr 1fr}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text);background:rgba(var(--rgb),.10);border:1px solid rgba(var(--rgb),.25);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(2.2rem,5.2vw,3.7rem);line-height:1.05;letter-spacing:-.035em;margin:18px 0 18px;font-weight:760}
+h1 .accent{color:var(--accent-text)}
+.lede{font-size:clamp(1.05rem,1.6vw,1.2rem);color:var(--muted);max-width:36em;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;color:var(--muted);font-size:14px;padding:0;list-style:none}
+.meta li{display:flex;align-items:center;gap:6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+section{padding:64px 0;scroll-margin-top:64px}
+section.alt{background:var(--surface-2);border-block:1px solid var(--border)}
+h2{font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.025em;line-height:1.15;margin:10px 0 12px}
+.sub{color:var(--muted);max-width:40em;margin:0 0 34px}
+.kicker{font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.feature{padding:24px}
+.feature h3{margin:14px 0 6px;font-size:1.08rem;letter-spacing:-.01em}
+.feature p{margin:0;color:var(--muted);font-size:15.5px}
+.feature code{font-size:14px}
+.icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--rgb),.12);color:var(--accent-text)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.feature{transition:transform .2s ease,border-color .2s ease}.feature:hover{transform:translateY(-3px);border-color:rgba(var(--rgb),.45)}}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.92em;background:rgba(var(--rgb),.10);padding:.1em .35em;border-radius:6px}
+.steps{counter-reset:s;display:grid;gap:16px;padding:0;margin:0;list-style:none}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+.steps>li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--accent);color:var(--on-accent)}
+.steps h3{margin:4px 0 6px;font-size:1.05rem}
+.steps p{margin:0 0 10px;color:var(--muted)}
+.code{position:relative;background:var(--code-bg);color:var(--code-text);border-radius:14px;border:1px solid #232838;overflow:hidden}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.code pre code{background:none;padding:0;color:inherit}
+.code .c{color:var(--code-muted)}
+.code .k{color:#c4b5fd}
+.code .s{color:#86efac}
+.copy{position:absolute;top:8px;right:8px;background:#1d2231;color:#e6e9f0;border:1px solid #2c3346;border-radius:8px;font:600 12.5px/1 system-ui,sans-serif;padding:7px 10px;cursor:pointer}
+.copy:hover{background:#262c3e}
+.two{display:grid;gap:28px}
+@media (min-width:880px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+.note{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:20px 22px;border-left:4px solid var(--accent)}
+.note p{margin:0;color:var(--muted)}
+.note strong{color:var(--text)}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:10px;color:var(--muted)}
+.checks svg{margin-top:3px}
+.pill{display:inline-block;font-size:12.5px;font-weight:650;padding:3px 9px;border-radius:999px;background:rgba(var(--rgb),.12);color:var(--accent-text)}
+.pill.warn{background:rgba(180,83,9,.12);color:#92400e}
+@media (prefers-color-scheme:dark){.pill.warn{background:rgba(252,211,77,.14);color:#fcd34d}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}
+.table-wrap{overflow-x:auto}
+.final{text-align:center;padding:72px 0}
+.final .card{padding:44px 26px;background:linear-gradient(160deg,rgba(var(--rgb),.14),var(--surface) 60%)}
+.final p{color:var(--muted);max-width:34em;margin:0 auto 24px}
+.final .cta{justify-content:center}
+footer{padding:28px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--border)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.hero .wrap>*,.two>*{min-width:0}
+.code pre{padding-right:76px}
+@media (max-width:440px){.top .btn.small span{display:none}.brand{font-size:15px}}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}.rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.16s}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+.phone{width:min(320px,100%);border-radius:40px;padding:12px;background:#11131a;box-shadow:var(--shadow),inset 0 0 0 2px #2a2f3d}
+.phone-screen{position:relative;background:#fff;color:#1f2328;border-radius:30px;padding:26px 16px;font:13.5px/1.45 system-ui,sans-serif;min-height:520px;display:flex;flex-direction:column;justify-content:center}
+.phone-screen p{text-align:center;margin:6px 0 8px}
+.phone-screen hr{border:0;border-bottom:1px solid #737373;margin:10px 0}
+.rn-btn{display:block;width:100%;background:#1e66d0;color:#fff;border:0;border-radius:3px;padding:9px 8px;font:600 13px/1 system-ui,sans-serif;letter-spacing:.03em;cursor:pointer;box-shadow:0 2px 3px rgba(0,0,0,.25)}
+.rn-btn.pink{background:#f194ff;color:#1f2328}
+.rn-btn:disabled{background:#dfdfdf;color:#8a8a8a;box-shadow:none;cursor:not-allowed}
+.rn-row{display:flex;justify-content:space-between;gap:10px}
+.rn-row .rn-btn{width:auto}
+.rn-alert{position:absolute;left:14px;right:14px;bottom:18px;background:#1f2328;color:#fff;border-radius:10px;padding:12px 14px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.rn-alert.show{opacity:1;transform:none}
+</style>
+</head>
+<body><a href="/projects/" style="position:fixed;left:12px;bottom:12px;z-index:9999;background:#111827;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:10px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">&larr; All projects</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>react_native_project</a>
+    <nav aria-label="Page"><a class="link" href="#inside">Inside</a><a class="link" href="#try">Try it</a><a class="btn primary small" href="https://github.com/krugergould/react_native_project" aria-label="View on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View on GitHub</span></a></nav>
+  </div>
+</header>
+<main id="main">
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="rise">
+      <span class="eyebrow">Mobile · React Native</span>
+      <h1 id="hero-title">Every way to use a <span class="accent">React Native Button.</span></h1>
+      <p class="lede">One screen, four examples: a basic button, a custom colour, a disabled state, and two buttons sharing a row. Each press opens a native alert, so you can see how the component behaves on iOS and Android.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/krugergould/react_native_project"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a>
+        <a class="btn ghost" href="#try">Try it in your browser <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <ul class="meta"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent-text)"><path d="M20 6 9 17l-5-5"/></svg> React Native</li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent-text)"><path d="M20 6 9 17l-5-5"/></svg> One file: App.js</li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent-text)"><path d="M20 6 9 17l-5-5"/></svg> iOS and Android</li></ul>
+    </div>
+    <div class="rise d1">
+<figure style="margin:0;display:grid;justify-items:center" aria-labelledby="rn-cap">
+  <div class="phone">
+    <div class="phone-screen">
+      <div class="rn-block"><p>The title and onPress handler are required. It is recommended to set accessibilityLabel to help make your app usable by everyone.</p>
+        <button type="button" class="rn-btn" data-msg="Simple Button pressed">PRESS ME</button></div>
+      <hr>
+      <div class="rn-block"><p>Adjust the color in a way that looks standard on each platform. On iOS, the color prop controls the color of the text. On Android, the color adjusts the background color of the button.</p>
+        <button type="button" class="rn-btn pink" data-msg="Button with adjusted color pressed">PRESS ME</button></div>
+      <hr>
+      <div class="rn-block"><p>All interaction for the component are disabled.</p>
+        <button type="button" class="rn-btn" disabled>PRESS ME</button></div>
+      <hr>
+      <div class="rn-block"><p>This layout strategy lets the title define the width of the button.</p>
+        <div class="rn-row"><button type="button" class="rn-btn" data-msg="Left button pressed">LEFT BUTTON</button><button type="button" class="rn-btn" data-msg="Right button pressed">RIGHT BUTTON</button></div></div>
+      <div class="rn-alert" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <figcaption id="rn-cap" style="color:var(--muted);font-size:13.5px;margin-top:14px;max-width:30em;text-align:center">Web preview of <code>App.js</code>, styled like Android. Tap a button to see the alert text the app shows. The real app renders native buttons.</figcaption>
+</figure></div>
+  </div>
+</section>
+<section id="inside" aria-labelledby="inside-title">
+  <div class="wrap">
+    <span class="kicker">What is in the repo</span>
+    <h2 id="inside-title">Small app, clear lessons</h2>
+    <p class="sub"><code>App.js</code> follows the Button example from the React Native docs. Here is what each part teaches.</p>
+    <div class="grid"><article class="card feature"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h3>Basic Button</h3><p>The required <code>title</code> and <code>onPress</code> props, with <code>Alert.alert</code> on press.</p></article><article class="card feature"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h3>Platform colour</h3><p>The <code>color</code> prop: text colour on iOS, background colour on Android.</p></article><article class="card feature"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></div><h3>Disabled state</h3><p>The <code>disabled</code> prop turns off all interaction.</p></article><article class="card feature"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><h3>Layout</h3><p><code>SafeAreaView</code>, a reusable <code>Separator</code> and a flex row with <code>space-between</code>.</p></article></div>
+  </div>
+</section>
+
+<section class="alt" id="try" aria-labelledby="try-title">
+  <div class="wrap two">
+    <div>
+      <span class="kicker">Try it</span>
+      <h2 id="try-title">Run it on your phone in two minutes</h2>
+      <p class="sub">The repo holds only <code>App.js</code>, so the quickest way to run it is Expo Snack, which needs no install.</p>
+      <ol class="steps">
+        <li><div><h3>Open Expo Snack</h3><p>Go to <a href="https://snack.expo.dev">snack.expo.dev</a> in your browser.</p></div></li>
+        <li><div><h3>Paste the code</h3><p>Replace the starter <code>App.js</code> with the one from this repo.</p></div></li>
+        <li><div><h3>Preview</h3><p>Use the web preview, or scan the QR code with the Expo Go app to see native buttons.</p></div></li>
+      </ol>
+    </div>
+    <div><div class="code"><button class="copy" type="button" aria-label="Copy code excerpt">Copy</button><pre><code><span class="k">import</span> React <span class="k">from</span> <span class="s">'react'</span>;
+<span class="k">import</span> { StyleSheet, Button, View, SafeAreaView, Text, Alert } <span class="k">from</span> <span class="s">'react-native'</span>;
+
+<span class="c">// ...four Button examples...</span>
+&lt;Button
+  title=<span class="s">"Press me"</span>
+  onPress={() =&gt; Alert.alert(<span class="s">'Simple Button pressed'</span>)}
+/&gt;</code></pre></div>
+      <p style="color:var(--muted);font-size:14.5px;margin-top:12px">Excerpt from <code>App.js</code>. The full file is on GitHub.</p>
+    </div>
+  </div>
+</section>
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap">
+    <div class="card">
+      <h2 id="final-title">Get the code</h2>
+      <p>One file, ready to paste into a new Expo or React Native project.</p>
+      <div class="cta"><a class="btn primary" href="https://github.com/krugergould/react_native_project"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>react_native_project · a project by Kruger Gould · 2021</span>
+    <span>This page describes the repository as it is. It is not a live service.</span>
+  </div>
+</footer>
+<script>document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentElement.querySelector('pre').innerText;if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)})}})});var al=document.querySelector('.rn-alert'),tm;document.querySelectorAll('.rn-btn[data-msg]').forEach(function(b){b.addEventListener('click',function(){al.textContent=b.getAttribute('data-msg');al.classList.add('show');clearTimeout(tm);tm=setTimeout(function(){al.classList.remove('show')},1800)})});</script>
+</body>
+</html>
