@@ -1,48 +1,119 @@
-<!DOCTYPE HTML>
-<!--
-	Aerial by HTML5 UP
-	html5up.net | @ajlkn
-	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
--->
-<html>
-	<head>
-		<title>Kruger Gould</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<link rel="stylesheet" href="css/main.css" />
-		<noscript><link rel="stylesheet" href="css/noscript.css" /></noscript>
-	</head>
-	<body class="is-preload">
-		<div id="wrapper">
-			<div id="bg"></div>
-			<div id="overlay"></div>
-			<div id="main">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kruger Gould · Data, marketing and analytics</title>
+<meta name="description" content="Kruger Gould builds data products end to end: careful statistics, honest measurement and AI with clear guardrails.">
+<meta property="og:title" content="Kruger Gould · Data, marketing and analytics">
+<meta property="og:description" content="Data products, developer tools and coursework, each with its own page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233730a3'/%3E%3Cpath d='M8 21l5-6 4 3 7-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#f6f7fb;--card:#fff;--ink:#14161f;--mute:#4a5063;--line:#e3e6ef;--acc:#3730a3;--acc-ink:#fff;--glow:rgba(55,48,163,.16)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0f17;--card:#161926;--ink:#eef0f7;--mute:#b3b9cc;--line:#262a3b;--acc:#a5b4fc;--acc-ink:#0d0f17;--glow:rgba(165,180,252,.14)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--card);padding:8px 12px;border-radius:8px;z-index:9}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;letter-spacing:-.01em}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center}
+nav a{margin-left:20px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}
+nav a:hover{color:var(--ink)}
+.hero{position:relative;padding:72px 0 56px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-120px -10% auto auto;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:16px}
+.hero h1{position:relative;font-size:clamp(40px,7vw,76px);line-height:1;letter-spacing:-.035em;margin:0 0 20px;max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{position:relative;max-width:58ch;color:var(--mute);font-size:19px;margin:0 0 30px}
+.cta{position:relative;display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card)}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,.card:focus-visible,nav a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:0 0 16px}
+.section{padding:40px 0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.head a{font-weight:700;color:var(--acc);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(20,22,40,.12)}
+.card.big{grid-column:span 2}
+@media (max-width:640px){.card.big{grid-column:auto}}
+.dot{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;margin-bottom:14px;color:#fff}
+.card h3{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+.card p{margin:0 0 16px;color:var(--mute);font-size:15px;flex:1}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.go{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.chips a{display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-weight:600;font-size:15px}
+.chips a:hover{border-color:var(--acc);color:var(--acc)}
+.chips a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.contact{margin:24px 0 0;background:var(--acc);color:var(--acc-ink);border-radius:22px;padding:34px;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+.contact h2{color:inherit;opacity:.85;margin:0 0 6px}
+.contact p{margin:0;font-size:22px;font-weight:700;max-width:40ch;line-height:1.3}
+.contact .btn{background:var(--acc-ink);color:var(--acc);border-color:var(--acc-ink)}
+.contact .btn.ghost{background:transparent;color:var(--acc-ink);border-color:currentColor}
+.contact .btn:focus-visible{outline-color:var(--acc-ink)}
+footer{padding:40px 0;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.btn{transition:none}.card:hover,.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M6 22l6-7 5 4 9-11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Kruger Gould</a>
+  <nav aria-label="Site"><a href="#work">Work</a><a href="/projects/portfolio/">About</a><a href="https://github.com/krugergould">GitHub</a></nav>
+</div></header>
 
-				<!-- Header -->
-					<header id="header">
-						<h1>Kruger Gould</h1>
-						<p>Data  &nbsp;&bull;&nbsp; Marketing  &nbsp;&bull;&nbsp; Analytics </p>
-						<nav>
-							<ul>
-		
-								<li><a href="projects/" class="icon fa-th-large"><span class="label">Projects</span></a></li>
-								<li><a href="https://krugergould.github.io/krugergould/" class="icon fa-github"><span class="label">Github</span></a></li>
-								<li><a href="mailto:krugergould@gmail.com" class="icon fa-envelope-o"><span class="label">Email</span></a></li>
-							</ul>
-						</nav>
-					</header>
+<main>
+  <section class="hero"><div class="wrap">
+    <span class="eyebrow">Data · Marketing · Analytics</span>
+    <h1>Analytics people can <em>trust</em>, built end to end.</h1>
+    <p>I turn raw numbers into products people use: careful statistics, honest measurement, and AI used with clear guardrails.</p>
+    <div class="cta">
+      <a class="btn primary" href="#work">See my work ↓</a>
+      <a class="btn" href="/projects/portfolio/">About me</a>
+      <a class="btn" href="https://github.com/krugergould">GitHub</a>
+    </div>
+  </div></section>
 
-				<!-- Footer -->
-					<footer id="footer">
-						<span class="copyright">&copy; KrugerGould/Data Analyst: <a href="https://www.biblegateway.com/passage/?search=1+Corinthians+13&version=NIV">1 Cor. 13:4-13</a>.</span>
-					</footer>
+  <section class="section" id="work"><div class="wrap">
+    <div class="head"><h2>Products and tools</h2><a href="/projects/">All projects →</a></div>
+    <div class="grid">
+      <a class="card big" href="https://golfaura.ai"><span class="dot" style="background:#15803d" aria-hidden="true">⛳</span><h3>GolfAura</h3><p>A browser golf app with on-course strategy, swing measuring on your own video, short-game practice and progress tracking, plus an optional AI swing coach on a Pro plan.</p><span class="meta"><span>Live product</span><span class="go">Visit golfaura.ai →</span></span></a>
+      <a class="card" href="/projects/clearstamp/"><span class="dot" style="background:#06281a" aria-hidden="true">✓</span><h3>Clearstamp</h3><p>A tamper-evident audit ledger. It signs every entry and chains blocks with SHA-256, so edits, deletions and reordering show up.</p><span class="meta"><span>Node, open source</span><span class="go">View page →</span></span></a>
+      <a class="card" href="/projects/store-analyst/"><span class="dot" style="background:#0f766e" aria-hidden="true">$</span><h3>Store Analyst</h3><p>A weekly plain-English report for small online stores: what's selling, what's slipping and what to try next.</p><span class="meta"><span>Python</span><span class="go">View page →</span></span></a>
+      <a class="card" href="/projects/clip-studio/"><span class="dot" style="background:#ff6a3d" aria-hidden="true">▶</span><h3>Creator Clip Studio</h3><p>Turn one long video into a week of captioned vertical Shorts, with titles, hashtags and a posting plan.</p><span class="meta"><span>In private testing</span><span class="go">View page →</span></span></a>
+      <a class="card" href="/projects/newbuild-price-check/"><span class="dot" style="background:#b45309" aria-hidden="true">⌂</span><h3>New-build price check</h3><p>See what a builder's quote really costs, an estimated range from nearby sales, and whether the lender deal beats a price cut.</p><span class="meta"><span>Try the demo</span><span class="go">View page →</span></span></a>
+      <a class="card" href="/projects/crypto-signal-lab/"><span class="dot" style="background:#0891b2" aria-hidden="true">↗</span><h3>Crypto Signal Lab</h3><p>Cost-aware crypto backtests and paper trading from the command line. Analysis only, it never places a real order.</p><span class="meta"><span>Python</span><span class="go">View page →</span></span></a>
+      <a class="card" href="/projects/market-learning/"><span class="dot" style="background:#4338ca" aria-hidden="true">≈</span><h3>Market Learning</h3><p>Learn how the stock market works in 14 weeks, with sample lessons and an interactive dashboard.</p><span class="meta"><span>Education</span><span class="go">View page →</span></span></a>
+    </div>
+  </div></section>
 
-			</div>
-		</div>
-		<script>
-			window.onload = function() { document.body.classList.remove('is-preload'); }
-			window.ontouchmove = function() { return false; }
-			window.onorientationchange = function() { document.body.scrollTop = 0; }
-		</script>
-	</body>
+  <section class="section"><div class="wrap">
+    <h2>Coursework and practice</h2>
+    <ul class="chips">
+      <li><a href="/projects/rl-quadcopter-2/">RL Quadcopter</a></li>
+      <li><a href="/projects/dog-project/">Dog breed classifier</a></li>
+      <li><a href="/projects/sqlicitytables/">SQL city tables</a></li>
+      <li><a href="/projects/backend_project/">Express server</a></li>
+      <li><a href="/projects/nucamp/">NuCamp site</a></li>
+      <li><a href="/projects/react_native_project/">React Native buttons</a></li>
+    </ul>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="contact">
+      <div><h2>Get in touch</h2><p>Want a walkthrough of a private project, or to talk about analytics work?</p></div>
+      <div class="cta"><a class="btn" href="mailto:krugergould@gmail.com">Email me</a><a class="btn ghost" href="https://github.com/krugergould">GitHub</a></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">© 2026 Kruger Gould · <a href="https://www.biblegateway.com/passage/?search=1+Corinthians+13&amp;version=NIV">1 Cor. 13:4-13</a></div></footer>
+</body>
 </html>
